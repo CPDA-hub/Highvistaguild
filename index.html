@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>High Vista Guild · Technical Process and Infrastructure</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0a1a35;
+    --navy-2:#0e2448;
+    --navy-3:#13315c;
+    --orange:#E8781A;
+    --orange-2:#ff9233;
+    --cream:#f4ead5;
+    --gray:#8a9bb8;
+    --gray-2:#5b6b85;
+    --line:rgba(255,255,255,0.08);
+    --line-2:rgba(255,255,255,0.14);
+    --green:#3ecf8e;
+    --red:#ef4444;
+    --amber:#f59e0b;
+    --card:rgba(255,255,255,0.025);
+    --card-hover:rgba(255,255,255,0.04);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Outfit',sans-serif;
+    background:var(--navy);
+    color:#e8eef8;
+    line-height:1.65;
+    min-height:100vh;
+    background-image:
+      radial-gradient(circle at 15% 10%, rgba(232,120,26,0.08), transparent 45%),
+      radial-gradient(circle at 85% 90%, rgba(19,49,92,0.6), transparent 50%);
+    overflow-x:hidden;
+  }
+  body::before{
+    content:"";
+    position:fixed;inset:0;
+    pointer-events:none;
+    background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E");
+    opacity:0.04;mix-blend-mode:overlay;z-index:9999;
+  }
+  .hero{position:relative;padding:60px 60px 50px;border-bottom:1px solid var(--line);background:linear-gradient(180deg, rgba(14,36,72,0.7), rgba(10,26,53,0.3));overflow:hidden}
+  .hero::before{content:"";position:absolute;top:-50%;right:-10%;width:600px;height:600px;background:radial-gradient(circle, rgba(232,120,26,0.1), transparent 60%);pointer-events:none;animation:driftA 18s ease-in-out infinite}
+  .hero::after{content:"";position:absolute;bottom:-30%;left:-5%;width:500px;height:500px;background:radial-gradient(circle, rgba(19,49,92,0.5), transparent 60%);pointer-events:none;animation:driftB 22s ease-in-out infinite}
+  @keyframes driftA{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-30px,40px) scale(1.05)}}
+  @keyframes driftB{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(40px,-30px) scale(1.08)}}
+  .hero-grid{display:grid;grid-template-columns:auto 1fr auto;gap:50px;align-items:center;margin-bottom:50px;position:relative;z-index:2}
+  .hero-logo{width:160px;background:#fff;padding:18px 20px;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,0.4), 0 0 0 1px rgba(232,120,26,0.2);animation:logoIn 1s cubic-bezier(0.16, 1, 0.3, 1)}
+  .hero-logo img{width:100%;display:block}
+  @keyframes logoIn{from{opacity:0;transform:translateY(-20px) scale(0.9)}to{opacity:1;transform:none}}
+  .hero-title-block{position:relative;z-index:2}
+  .hero-eyebrow{font-family:'JetBrains Mono',monospace;font-size:0.72rem;letter-spacing:3px;color:var(--orange);text-transform:uppercase;margin-bottom:14px;opacity:0;animation:fadeUp 0.8s 0.2s ease forwards}
+  .hero h1{font-family:'Bebas Neue';font-size:clamp(2.6rem, 4.5vw, 4rem);line-height:0.96;letter-spacing:1.5px;margin-bottom:14px;opacity:0;animation:fadeUp 0.8s 0.4s ease forwards}
+  .hero h1 .accent{color:var(--orange)}
+  .hero h1 .line2{display:block;color:var(--cream);opacity:0.9}
+  .hero-sub{font-size:1.05rem;color:var(--gray);max-width:640px;line-height:1.6;opacity:0;animation:fadeUp 0.8s 0.6s ease forwards}
+  .hero-meta{text-align:right;font-size:0.74rem;color:var(--gray);letter-spacing:0.5px;line-height:1.7;border-left:1px solid var(--line);padding-left:30px;opacity:0;animation:fadeUp 0.8s 0.3s ease forwards}
+  .hero-meta strong{display:block;color:var(--cream);font-family:'Bebas Neue';font-size:0.95rem;letter-spacing:2px;margin-bottom:6px}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:none}}
+  .hero-stats{display:grid;grid-template-columns:repeat(auto-fit, minmax(140px, 1fr));gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:24px 0;margin-top:10px;position:relative;z-index:2}
+  .stat-cell{text-align:center;padding:0 20px;border-right:1px solid var(--line);opacity:0;animation:fadeUp 0.6s ease forwards}
+  .stat-cell:last-child{border-right:none}
+  .stat-cell:nth-child(1){animation-delay:0.7s}
+  .stat-cell:nth-child(2){animation-delay:0.8s}
+  .stat-cell:nth-child(3){animation-delay:0.9s}
+  .stat-cell:nth-child(4){animation-delay:1.0s}
+  .stat-cell:nth-child(5){animation-delay:1.1s}
+  .stat-cell:nth-child(6){animation-delay:1.2s}
+  .stat-num{font-family:'Bebas Neue';font-size:2.4rem;color:var(--orange);line-height:1;letter-spacing:1px}
+  .stat-num small{font-size:1.2rem;color:var(--orange-2)}
+  .stat-lbl{font-size:0.68rem;color:var(--gray);letter-spacing:1.5px;text-transform:uppercase;margin-top:8px;line-height:1.4}
+  .tabs{display:flex;flex-wrap:wrap;gap:0;padding:0 60px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(10,26,53,0.94);backdrop-filter:blur(14px);z-index:100}
+  .tab{padding:18px 16px;font-family:'Bebas Neue';letter-spacing:1.3px;font-size:0.78rem;color:var(--gray);cursor:pointer;border:none;background:none;border-bottom:2px solid transparent;transition:all 0.25s ease;display:flex;align-items:center;gap:8px}
+  .tab .num{font-family:'JetBrains Mono',monospace;font-size:0.62rem;color:var(--gray-2);letter-spacing:0}
+  .tab:hover{color:var(--cream)}
+  .tab.active{color:var(--cream);border-bottom-color:var(--orange)}
+  .tab.active .num{color:var(--orange)}
+  .tab.layman{background:rgba(232,120,26,0.06)}
+  .tab.layman.active{background:rgba(232,120,26,0.12)}
+  .tab.emergency{background:rgba(239,68,68,0.06)}
+  .tab.emergency.active{background:rgba(239,68,68,0.14);border-bottom-color:var(--red)}
+  .tab.emergency.active .num{color:var(--red)}
+  .panel{display:none;padding:60px;animation:fadeIn 0.4s ease}
+  .panel.active{display:block}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .section-eyebrow{font-family:'JetBrains Mono',monospace;font-size:0.72rem;letter-spacing:2px;color:var(--orange);margin-bottom:12px}
+  h2{font-family:'Bebas Neue';font-size:clamp(2rem,3.5vw,3rem);line-height:1;letter-spacing:1.2px;margin-bottom:18px}
+  h3{font-family:'Bebas Neue';font-size:1.5rem;letter-spacing:1.5px;margin-bottom:14px;color:var(--cream);margin-top:30px}
+  h4{font-family:'Outfit';font-size:1rem;font-weight:600;color:var(--cream);margin-bottom:8px}
+  .panel p{color:#cbd5e8;margin-bottom:16px;font-size:0.97rem}
+  .panel p strong{color:var(--cream);font-weight:600}
+  .lead-text{font-size:1.08rem;color:var(--gray);max-width:820px;margin-bottom:36px;border-left:2px solid var(--orange);padding-left:18px}
+  .panel.layman-panel p{font-size:1rem;color:#dbe5f5;line-height:1.8;max-width:780px}
+  .panel.layman-panel h3{font-size:1.7rem;margin-top:48px;color:var(--orange)}
+  .panel.layman-panel h3:first-of-type{margin-top:36px}
+  .grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:22px;margin:30px 0}
+  .grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin:30px 0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:26px;transition:all 0.25s ease}
+  .card:hover{background:var(--card-hover);border-color:var(--line-2);transform:translateY(-2px)}
+  .card-icon{width:42px;height:42px;background:rgba(232,120,26,0.1);border:1px solid rgba(232,120,26,0.3);border-radius:4px;display:flex;align-items:center;justify-content:center;color:var(--orange);margin-bottom:16px;font-size:1.2rem}
+  .card p{font-size:0.9rem;color:var(--gray);margin-bottom:0}
+  .steps{counter-reset:step;margin:30px 0}
+  .step{display:grid;grid-template-columns:60px 1fr;gap:20px;padding:22px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+  .step:last-child{border-bottom:none}
+  .step-num{counter-increment:step;font-family:'Bebas Neue';font-size:2rem;color:var(--orange);line-height:1}
+  .step-num::before{content:"0" counter(step)}
+  .step-content h4{margin-bottom:6px;font-size:1.05rem}
+  .step-content p{font-size:0.92rem;color:var(--gray);margin-bottom:6px}
+  .step-tech{font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:var(--gray-2);background:rgba(255,255,255,0.03);padding:6px 10px;border-radius:3px;display:inline-block;margin-top:6px}
+  .tbl-wrap{overflow-x:auto;margin:24px 0;border:1px solid var(--line);border-radius:6px}
+  table{width:100%;border-collapse:collapse;font-size:0.9rem;min-width:600px}
+  th{background:rgba(255,255,255,0.04);text-align:left;padding:14px 18px;font-family:'Bebas Neue';letter-spacing:1.5px;font-size:0.85rem;color:var(--cream);border-bottom:1px solid var(--line-2)}
+  td{padding:14px 18px;border-bottom:1px solid var(--line);color:#cbd5e8;vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:rgba(255,255,255,0.02)}
+  td code{font-family:'JetBrains Mono',monospace;font-size:0.78rem;background:rgba(232,120,26,0.08);color:var(--orange-2);padding:2px 6px;border-radius:3px}
+  td.num{font-family:'JetBrains Mono',monospace;color:var(--orange);text-align:right;white-space:nowrap}
+  .callout{background:rgba(232,120,26,0.06);border:1px solid rgba(232,120,26,0.25);border-left:3px solid var(--orange);border-radius:4px;padding:18px 22px;margin:24px 0}
+  .callout h4{color:var(--orange);font-family:'Bebas Neue';letter-spacing:1.5px;font-size:0.95rem;margin-bottom:8px}
+  .callout p{font-size:0.92rem;margin-bottom:0;color:#dbe5f5}
+  .callout.green{background:rgba(62,207,142,0.06);border-color:rgba(62,207,142,0.25);border-left-color:var(--green)}
+  .callout.green h4{color:var(--green)}
+  .callout.amber{background:rgba(245,158,11,0.06);border-color:rgba(245,158,11,0.25);border-left-color:var(--amber)}
+  .callout.amber h4{color:var(--amber)}
+  .callout.red{background:rgba(239,68,68,0.06);border-color:rgba(239,68,68,0.25);border-left-color:var(--red)}
+  .callout.red h4{color:var(--red)}
+  .arch-wrap{position:relative;background:radial-gradient(ellipse at center, rgba(19,49,92,0.4), rgba(10,26,53,0.6));border:1px solid var(--line);border-radius:8px;padding:50px 30px;margin:36px 0;overflow:hidden}
+  .arch-wrap::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);background-size:40px 40px;pointer-events:none}
+  .arch-svg{width:100%;height:auto;max-width:900px;margin:0 auto;display:block;position:relative;z-index:2}
+  .arch-label{text-align:center;font-family:'JetBrains Mono',monospace;font-size:0.72rem;letter-spacing:2px;color:var(--gray);margin-top:20px;text-transform:uppercase;position:relative;z-index:2}
+  .node-bg{fill:rgba(14,36,72,0.95);stroke:rgba(232,120,26,0.4);stroke-width:1.5}
+  .node-bg-center{fill:rgba(232,120,26,0.15);stroke:var(--orange);stroke-width:2}
+  .node-label{font-family:'Bebas Neue';fill:#f4ead5;font-size:13px;letter-spacing:1px;text-anchor:middle;dominant-baseline:middle}
+  .node-label-center{font-family:'Bebas Neue';fill:#fff;font-size:16px;letter-spacing:1.5px;text-anchor:middle;dominant-baseline:middle}
+  .node-sub{font-family:'Outfit';fill:#8a9bb8;font-size:9px;text-anchor:middle;dominant-baseline:middle}
+  .conn-line{fill:none;stroke:rgba(232,120,26,0.45);stroke-width:1.5;stroke-dasharray:6 6;animation:dashflow 6s linear infinite}
+  @keyframes dashflow{from{stroke-dashoffset:0}to{stroke-dashoffset:-24}}
+  .ring-pulse{fill:none;stroke:var(--orange);stroke-width:2;transform-origin:center;animation:ringPulse 3s ease-out infinite}
+  @keyframes ringPulse{0%{r:55;opacity:0.6}100%{r:90;opacity:0}}
+  .node-glow{filter:drop-shadow(0 0 8px rgba(232,120,26,0.4))}
+  .tier{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:28px;position:relative}
+  .tier.recommended{border-color:var(--orange);background:linear-gradient(180deg,rgba(232,120,26,0.06),transparent 50%)}
+  .tier-tag{position:absolute;top:-10px;right:20px;background:var(--orange);color:var(--navy);font-family:'Bebas Neue';letter-spacing:1.5px;font-size:0.72rem;padding:4px 10px;border-radius:2px}
+  .tier-name{font-family:'Bebas Neue';font-size:1.4rem;letter-spacing:1.5px;color:var(--cream)}
+  .tier-users{font-size:0.78rem;color:var(--gray);margin-bottom:14px;text-transform:uppercase;letter-spacing:1px}
+  .tier-price{font-family:'Bebas Neue';font-size:2.4rem;color:var(--orange);line-height:1}
+  .tier-price small{font-size:0.85rem;color:var(--gray);font-family:'Outfit';letter-spacing:0}
+  .tier ul{list-style:none;margin-top:16px;padding:0}
+  .tier li{font-size:0.82rem;color:#cbd5e8;padding:8px 0;border-top:1px solid var(--line);display:flex;gap:8px}
+  .tier li::before{content:"›";color:var(--orange);font-weight:700}
+  .panel-foot{margin-top:50px;padding-top:24px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;color:var(--gray);font-size:0.78rem;font-family:'JetBrains Mono',monospace;letter-spacing:0.5px}
+  .triggers{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin:24px 0}
+  .trigger{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:14px 18px;display:flex;align-items:center;gap:14px}
+  .trigger-num{font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:var(--orange);background:rgba(232,120,26,0.1);padding:4px 8px;border-radius:3px;flex-shrink:0}
+  .trigger-name{font-size:0.88rem;color:var(--cream);font-weight:500}
+  .trigger-desc{font-size:0.74rem;color:var(--gray);margin-top:2px}
+  .pillar{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:24px;border-top:3px solid var(--orange)}
+  .pillar h4{font-family:'Bebas Neue';letter-spacing:1.5px;font-size:1.1rem;color:var(--orange);margin-bottom:10px}
+  .pillar ul{list-style:none;padding:0}
+  .pillar li{font-size:0.85rem;color:#cbd5e8;padding:8px 0;border-bottom:1px solid var(--line);padding-left:18px;position:relative}
+  .pillar li::before{content:"";position:absolute;left:0;top:14px;width:8px;height:1px;background:var(--orange)}
+  .pillar li:last-child{border-bottom:none}
+  .analogy{background:linear-gradient(135deg, rgba(62,207,142,0.05), rgba(232,120,26,0.05));border:1px solid rgba(255,255,255,0.08);border-left:3px solid var(--green);padding:20px 26px;border-radius:4px;margin:20px 0;color:#dbe5f5}
+  .analogy strong{color:var(--green);font-family:'Bebas Neue';letter-spacing:1.2px;display:block;font-size:0.85rem;margin-bottom:6px}
+  .faq-list{margin:30px 0;max-width:860px}
+  .faq-item{padding:24px 0;border-bottom:1px solid var(--line)}
+  .faq-item:last-child{border-bottom:none}
+  .faq-q{font-family:'Outfit';font-size:1.05rem;font-weight:600;color:var(--orange);margin-bottom:10px;display:flex;gap:14px;align-items:flex-start;line-height:1.4}
+  .faq-q-num{font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:var(--gray-2);flex-shrink:0;padding-top:5px;min-width:32px}
+  .faq-a{font-size:0.95rem;color:#cbd5e8;line-height:1.75;padding-left:46px}
+  .faq-a strong{color:var(--cream)}
+  .glossary{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:14px;margin:28px 0}
+  .glossary-item{background:var(--card);border:1px solid var(--line);border-radius:5px;padding:16px 20px;transition:all 0.25s ease}
+  .glossary-item:hover{background:var(--card-hover);border-color:rgba(232,120,26,0.3);transform:translateY(-1px)}
+  .glossary-term{font-family:'JetBrains Mono',monospace;font-size:0.82rem;color:var(--orange);font-weight:600;margin-bottom:5px;letter-spacing:0.5px;text-transform:none}
+  .glossary-term .full{color:var(--cream);font-family:'Outfit',sans-serif;font-size:0.76rem;font-weight:500;margin-left:8px;letter-spacing:0}
+  .glossary-def{font-size:0.87rem;color:#cbd5e8;line-height:1.6}
+  .panel.emergency-panel .lead-text{border-left-color:var(--red)}
+  .panel.emergency-panel .section-eyebrow{color:var(--red)}
+  .scenario{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--red);border-radius:4px;padding:24px 28px;margin:18px 0}
+  .scenario-title{font-family:'Bebas Neue';font-size:1.25rem;letter-spacing:1.5px;color:var(--red);margin-bottom:12px;display:flex;align-items:center;gap:12px}
+  .scenario-title::before{content:"!";display:inline-flex;width:26px;height:26px;background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.4);border-radius:50%;align-items:center;justify-content:center;font-size:0.95rem;color:var(--red);font-family:'Outfit';font-weight:700}
+  .scenario p{font-size:0.94rem;color:#cbd5e8;line-height:1.7;margin-bottom:10px}
+  .scenario p:last-child{margin-bottom:0}
+  /* === INTERACTIVE JOURNEY === */
+  .journey{margin:36px 0}
+  .journey-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:40px}
+  .j-tab{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:20px 22px;cursor:pointer;text-align:left;transition:all 0.3s ease;font-family:'Outfit',sans-serif;color:var(--gray);position:relative;overflow:hidden}
+  .j-tab::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:var(--orange);transform:scaleX(0);transform-origin:left;transition:transform 0.4s cubic-bezier(0.16,1,0.3,1)}
+  .j-tab:hover{border-color:var(--line-2);color:var(--cream);transform:translateY(-2px)}
+  .j-tab.active{background:linear-gradient(180deg,rgba(232,120,26,0.09),transparent 80%);border-color:rgba(232,120,26,0.4);color:var(--cream)}
+  .j-tab.active::before{transform:scaleX(1)}
+  .j-tab-num{font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:var(--orange);letter-spacing:2px;display:block;margin-bottom:6px;text-transform:uppercase}
+  .j-tab-title{font-family:'Bebas Neue';font-size:1.15rem;letter-spacing:1.3px;display:block;color:inherit;margin-bottom:4px;line-height:1.1}
+  .j-tab-sub{font-size:0.74rem;color:var(--gray);line-height:1.4}
+  .j-phase{display:none}
+  .j-phase.active{display:block;animation:phaseIn 0.5s cubic-bezier(0.16,1,0.3,1)}
+  @keyframes phaseIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .phase-header{margin-bottom:30px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+  .phase-header .phase-kicker{font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:var(--orange);letter-spacing:2.5px;text-transform:uppercase;margin-bottom:10px}
+  .phase-header h3{font-family:'Bebas Neue';font-size:1.9rem;letter-spacing:1.5px;color:var(--cream);margin:0 0 8px 0}
+  .phase-header p{font-size:0.95rem;color:var(--gray);max-width:720px;margin:0}
+  .timeline{position:relative;padding:8px 0}
+  .timeline::before{content:"";position:absolute;top:30px;bottom:30px;left:29px;width:2px;background:linear-gradient(180deg,transparent,rgba(232,120,26,0.5) 8%,rgba(232,120,26,0.5) 92%,transparent)}
+  .t-item{position:relative;padding:0 0 22px 82px;animation:itemIn 0.55s cubic-bezier(0.16,1,0.3,1) backwards}
+  .j-phase.active .t-item:nth-child(1){animation-delay:0.08s}
+  .j-phase.active .t-item:nth-child(2){animation-delay:0.16s}
+  .j-phase.active .t-item:nth-child(3){animation-delay:0.24s}
+  .j-phase.active .t-item:nth-child(4){animation-delay:0.32s}
+  .j-phase.active .t-item:nth-child(5){animation-delay:0.40s}
+  .j-phase.active .t-item:nth-child(6){animation-delay:0.48s}
+  @keyframes itemIn{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+  .t-item:last-child{padding-bottom:0}
+  .t-marker{position:absolute;left:8px;top:6px;width:44px;height:44px;border-radius:50%;background:var(--navy);border:2px solid var(--orange);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue';font-size:0.95rem;color:var(--orange);letter-spacing:1px;box-shadow:0 0 0 6px var(--navy),0 0 24px rgba(232,120,26,0.35);z-index:2;transition:all 0.3s ease}
+  .t-item:hover .t-marker{background:var(--orange);color:var(--navy);transform:scale(1.08);box-shadow:0 0 0 6px var(--navy),0 0 32px rgba(232,120,26,0.6)}
+  .t-card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:20px 24px;transition:all 0.3s cubic-bezier(0.16,1,0.3,1);cursor:default;position:relative}
+  .t-card::before{content:"";position:absolute;left:-1px;top:20%;bottom:20%;width:2px;background:var(--orange);opacity:0;transition:opacity 0.3s ease}
+  .t-item:hover .t-card{background:var(--card-hover);border-color:rgba(232,120,26,0.3);transform:translateX(4px)}
+  .t-item:hover .t-card::before{opacity:1}
+  .t-card h4{font-family:'Bebas Neue';letter-spacing:1.3px;font-size:1.2rem;color:var(--cream);margin-bottom:8px}
+  .t-card p{font-size:0.93rem;color:#cbd5e8;line-height:1.65;margin-bottom:0}
+  .t-card p strong{color:var(--cream)}
+  .t-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+  .meta-pill{font-size:0.72rem;padding:5px 11px;border-radius:20px;display:inline-flex;align-items:center;gap:6px;font-family:'Outfit',sans-serif;font-weight:500;line-height:1.3}
+  .meta-pill .pill-ico{font-size:0.78rem;opacity:0.9}
+  .meta-email{background:rgba(232,120,26,0.09);border:1px solid rgba(232,120,26,0.3);color:var(--orange-2)}
+  .meta-email strong{color:var(--cream);font-weight:600;margin-right:4px}
+  .meta-note{background:rgba(255,255,255,0.03);border:1px solid var(--line);color:var(--gray)}
+  .meta-user{background:rgba(62,207,142,0.06);border:1px solid rgba(62,207,142,0.22);color:var(--green)}
+  @media (max-width:900px){
+    .hero-grid{grid-template-columns:1fr;gap:24px;text-align:center}
+    .hero-meta{text-align:left;border-left:none;border-top:1px solid var(--line);padding-left:0;padding-top:20px}
+    .hero-logo{margin:0 auto}
+  }
+  @media (max-width:768px){
+    .hero,.tabs,.panel{padding-left:24px;padding-right:24px}
+    .tabs{padding-top:0;padding-bottom:0}
+    .tab{padding:14px 10px;font-size:0.7rem;gap:5px}
+    .faq-a{padding-left:0;margin-top:6px}
+    .faq-q{flex-wrap:wrap}
+    .stat-cell{border-right:none;border-bottom:1px solid var(--line);padding-bottom:14px}
+    .journey-tabs{grid-template-columns:1fr}
+    .timeline::before{left:19px}
+    .t-item{padding-left:62px}
+    .t-marker{left:-2px;width:40px;height:40px;font-size:0.85rem}
+    .phase-header h3{font-size:1.5rem}
+  }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="hero-grid">
+    <div class="hero-logo">
+      <img src="data:image/jpeg;base64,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" alt="High Vista Guild">
+    </div>
+    <div class="hero-title-block">
+      <div class="hero-eyebrow">// Technical Process and Infrastructure · v5.0</div>
+      <h1>
+        <span class="accent">A purpose built platform</span>
+        <span class="line2">for the High Vista Guild.</span>
+      </h1>
+      <p class="hero-sub">Everything the Guild needs in one place. One website, one login, one set of rules. This document walks through how it works, what it costs, and how it stays safe. Two tabs are written in plain language for the team. The rest are written for the developers and the IT advisor.</p>
+    </div>
+    <div class="hero-meta">
+      <strong>CONFIDENTIAL</strong>
+      Prepared for<br>
+      High Vista Investments<br>
+      (Pty) Ltd<br><br>
+      April 2026<br>
+      Document v5.0
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div class="stat-cell"><div class="stat-num" data-target="20">0</div><div class="stat-lbl">Automated Emails</div></div>
+    <div class="stat-cell"><div class="stat-num" data-target="6">0</div><div class="stat-lbl">Security Pillars</div></div>
+    <div class="stat-cell"><div class="stat-num" data-target="3">0</div><div class="stat-lbl">Backup Locations</div></div>
+    <div class="stat-cell"><div class="stat-num" data-target="1">0</div><div class="stat-lbl">Login Per User</div></div>
+    <div class="stat-cell"><div class="stat-num"><span data-target="99">0</span>.<span data-target="9">0</span><small>%</small></div><div class="stat-lbl">Uptime Target</div></div>
+    <div class="stat-cell"><div class="stat-num"><small>R</small><span data-target="2950">0</span></div><div class="stat-lbl">Tier 1 / Month</div></div>
+  </div>
+</header>
+<nav class="tabs">
+  <button class="tab layman active" data-tab="0"><span class="num">00</span>SUMMARY</button>
+  <button class="tab layman" data-tab="1"><span class="num">01</span>FAQ</button>
+  <button class="tab emergency" data-tab="2"><span class="num">02</span>IN CASE OF EMERGENCY</button>
+  <button class="tab" data-tab="3"><span class="num">03</span>OVERVIEW</button>
+  <button class="tab" data-tab="4"><span class="num">04</span>USER JOURNEY</button>
+  <button class="tab" data-tab="5"><span class="num">05</span>SSO &amp; HVG LMS</button>
+  <button class="tab" data-tab="6"><span class="num">06</span>EMAILS</button>
+  <button class="tab" data-tab="7"><span class="num">07</span>HOSTING</button>
+  <button class="tab" data-tab="8"><span class="num">08</span>DOCUMENTS</button>
+  <button class="tab" data-tab="9"><span class="num">09</span>SECURITY &amp; POPIA</button>
+  <button class="tab" data-tab="10"><span class="num">10</span>COSTS &amp; APIS</button>
+  <button class="tab" data-tab="11"><span class="num">11</span>REPORTING</button>
+</nav>
+<section class="panel layman-panel active" id="panel-0">
+  <div class="section-eyebrow">// 00 · PLAIN ENGLISH SUMMARY</div>
+  <h2>What I'm building, in plain language.</h2>
+  <p class="lead-text">I wrote this section for everyone at HVG who isn't a developer. The technical tabs that come later get into the weeds for the IT advisor. This one explains the same things without the jargon. Read just this tab and you'll have enough to follow any conversation about the platform.</p>
+
+  <h3>What is the Guild platform?</h3>
+  <p>Right now the Guild runs on three borrowed tools that were never meant to talk to each other. WordPress runs the website, WooCommerce handles the payments, and AffiliateWP keeps track of commissions. They mostly work, but every month something breaks somewhere, and figuring out which of the three caused it eats time we should be spending on subscribers.</p>
+  <p>We're replacing the lot with one platform built specifically for what the Guild does. A subscriber visits the site, logs in once, and everything they need shows up in one place. Same goes for ambassadors and admins. The big difference is that we own this one, instead of renting three other people's tools and hoping they keep working together.</p>
+
+  <div class="analogy">
+    <strong>The simple version</strong>
+    Imagine running a business out of three different offices on three different streets, where the only way they can talk is by phone. That's where we are right now. The new platform puts everything under one roof.
+  </div>
+
+  <h3>Who uses the platform?</h3>
+  <p>Three kinds of people use it, and each one sees a different version.</p>
+  <p>A <strong>subscriber</strong> is someone who pays R500 a month. They sign up on the website, pay through PayFast, and from that moment they have access to the courses, the daily job feed, the ebooks, the aptitude tests. They sign in once and stay signed in.</p>
+  <p>An <strong>ambassador</strong> is a subscriber who has gone one step further. They've signed an Independent Contractor Agreement (the ICA), and they earn R250 every month for every person they refer. They get an extra dashboard with a referral link, a QR code, a list of their downline, and a running total of what they've earned.</p>
+  <p>An <strong>admin</strong> is someone from HVG. They see everything: who has joined, who needs approving, what payouts are due, what the platform is doing right now. The admin is the person who pushes the button at the end of the month to pay the ambassadors.</p>
+
+  <h3>How does someone actually use it?</h3>
+  <p>Someone hears about the Guild from a friend, a Facebook ad, or an ambassador's WhatsApp. They land on the website, click "join", fill in a short form, and get sent to PayFast to pay R500. PayFast handles the card details, not us. We never see them. The moment PayFast confirms the payment, the platform activates the subscriber and drops them into their dashboard. The whole thing takes about a minute.</p>
+  <p>If they later decide to become an ambassador, they click a button, fill in a few extra details (ID number, banking details, tax number), upload a copy of their ID, and sign their contract right there on the screen with their finger or mouse. The signed contract gets saved as a real legal PDF, with a date stamp and proof of when they signed it. From that point on, they can share their referral link and earn money every time someone joins through them.</p>
+  <p>Every month, on the first, the platform works out automatically what each ambassador has earned, generates a statement, sends it to them by email, and prepares the payout list for the admin. The admin checks it, downloads it as a file in the format FNB needs, uploads that file to FNB online banking, and authorises the payment with their own FNB password. <strong>The Guild platform never holds the money or moves the money.</strong> It only tells FNB exactly what to pay, to whom. A real person at HVG signs it off.</p>
+
+  <h3>Where does the platform live?</h3>
+  <p>It lives on a server in Johannesburg. A server is just a computer that's permanently switched on and connected to the internet, sitting in a building called a data centre. The data centre I'm recommending is run by either Xneelo or RSAWEB, both well established South African providers. Our server lives there because POPIA, the South African privacy law, prefers that personal information stays inside South Africa.</p>
+  <p>The server runs the website, the database, and the dashboards. When a subscriber types highvistaguild.co.za into their browser, their request goes to that server, and the server sends back the page they want to see.</p>
+  <p>In front of the server we use Cloudflare. Cloudflare is like a security guard at the front door of a building. Every visitor goes through Cloudflare first, and Cloudflare checks whether they're a real person or a bot trying to break in. If it looks like trouble, Cloudflare turns it away. If it looks like a real visitor, they get let through. Cloudflare also keeps copies of pages near where the visitor lives, so the website feels fast no matter where someone is in the world.</p>
+
+  <div class="analogy">
+    <strong>The simple version</strong>
+    Think of the server as a shop in a shopping centre. Cloudflare is the security guard at the entrance. The data centre is the shopping centre itself. POPIA prefers we rent space in a South African shopping centre rather than one in Europe.
+  </div>
+
+  <h3>Where do the important documents go?</h3>
+  <p>Some of the things the platform handles are sensitive: ID copies, signed contracts, banking details, tax certificates. These don't sit on the same computer as the website. They live in a separate place called a document vault. Picture a safe in a separate room.</p>
+  <p>The vault is encrypted, which means that even if someone broke into it they would only see scrambled nonsense. Only the platform, with the right key, can unscramble it. When a subscriber wants to download their own ICA, the platform creates a special link that works for fifteen minutes and then dies. If anyone copies that link and tries to use it later, it won't work.</p>
+  <p>We keep three copies of every document. One copy in the South African vault. One encrypted copy in Germany on a service called Hetzner. And one copy on a hard drive that lives at HVG headquarters in Centurion. If anything ever goes wrong with one copy, we have two more. The rule is three copies, two different kinds of storage, one of them off site. That's the standard for serious data protection.</p>
+
+  <h3>How does the platform send emails?</h3>
+  <p>Every email the platform sends goes through one of two providers. <strong>Brevo</strong> handles fifteen different kinds of email: welcomes, password resets, subscription confirmations, monthly statements, payout notifications, and so on. <strong>PayFast</strong> handles five emails of its own, all about payments: receipts, payment failures, card expiry warnings.</p>
+  <p>Brevo is a French company that specialises in sending email reliably and tracking who opened what. I went with them because they follow European privacy law (which is similar to POPIA), they let the marketing team edit templates without needing me to push code, and they tell us when something goes wrong, like a bounced email or an unsubscribe.</p>
+  <p>Every email looks like it comes from highvistaguild.co.za, even though it's technically being sent through Brevo. I'll set this up by adding a few small records to our domain that tell the rest of the internet Brevo is allowed to send mail on our behalf. Without those records, our emails would land in spam folders.</p>
+
+  <h3>What about the HVG LMS and the one login?</h3>
+  <p>The HVG LMS is where the actual courses live. We're keeping it. The Guild platform talks to it directly so that the user only ever has to log in once.</p>
+  <p>When someone signs up to HVG, the platform quietly creates a matching account for them in the HVG LMS in the background. The user never knows this happened. When they later click "open my courses" inside the HVG dashboard, the platform asks the LMS for a one time pass, hands that pass to the user, and the user lands inside their courses already logged in. They never see a second login screen. They never need a second password.</p>
+  <p>If a subscription gets cancelled, the platform immediately tells the LMS to lock that subscriber out. If they reactivate, the platform tells the LMS to let them back in. The two systems always agree on who is allowed access.</p>
+
+  <div class="analogy">
+    <strong>The simple version</strong>
+    The user has one master key. That key opens the front door of HVG, and it also opens the door to the course room without them needing a second key. If we ever take the key away, both doors lock at the same moment.
+  </div>
+
+  <h3>How is the whole thing kept safe?</h3>
+  <p>There are six things the platform does to stay secure. I'll go through them quickly here. The full detail is in the Security tab.</p>
+  <p>Passwords are never stored as plain text. They're scrambled with a process called hashing, which is a one way street: even I cannot see what your password is. Admins are required to use two factor authentication, which means after typing their password they also type a code from their phone. Subscribers can turn this on too if they want.</p>
+  <p>Everything that travels between a user and our server goes inside an encrypted tunnel. Anyone who intercepts it on a coffee shop wifi sees only scrambled nonsense. Everything sitting on disk is encrypted too, including the database, the document vault, and the backups. The keys to unscramble all of that are kept separately.</p>
+  <p>There's a wall in front of the application that blocks the most common kinds of attacks before they ever reach us. Anyone trying to log in too many times gets locked out. Every form on the site is protected against the standard tricks hackers use.</p>
+  <p>On the operations side, only specific people can log in to the server, and only with a special key, not a password. The server installs security updates automatically. We back everything up every day and test that the backups actually work every month. If something goes down, I get an SMS within a minute.</p>
+  <p>And the most important rule: money is handled by people, not the platform. We never hold card numbers (PayFast does that). The platform never authorises payouts. The admin does that, on FNB online banking, with their own FNB password. The platform tells everyone what is owed. A real person has to sign off on every cent that moves.</p>
+
+  <h3>What about POPIA?</h3>
+  <p>POPIA is the South African law about how personal information must be handled. I've built the platform to comply with POPIA from day one. There's a designated Information Officer registered with the Information Regulator. The Privacy Policy lists exactly what data we collect and why. Users have to opt in (no pre ticked boxes). Users can ask to see all their data, correct it, or have it deleted, and the platform has built in tools to do all of that within the 30 day legal window. If anything ever goes wrong, the law gives us 72 hours to notify the regulator, and there's a written runbook telling us exactly what to do.</p>
+
+  <h3>What does it cost in round numbers?</h3>
+  <p>At launch, when the Guild has fewer than 500 active subscribers, the platform costs about <strong>R2 950 a month</strong> to run. That covers the server, the staging mirror, the document vault, the encrypted backup, the email service, the security layer, the monitoring, the error tracking, and the off site backup hardware.</p>
+  <p>As the Guild grows, the cost grows too, but in known steps. At 2 000 subscribers it's around R4 200. At 7 500 subscribers it's around R8 400. Beyond that, around R15 000. The full breakdown, line by line, is in the last tab.</p>
+
+  <h3>What happens if something breaks?</h3>
+  <p>Short answer: every kind of failure I can think of has a planned response. The next tab (FAQ) covers the common questions. The tab after that (In Case of Emergency) covers the disaster scenarios in detail: what we lose if we have to restore from backup, what we can recover from PayFast and Brevo and the LMS, and how we shrink the worst case data loss from 24 hours down to about 30 seconds.</p>
+
+  <div class="callout green">
+    <h4>Reading on</h4>
+    <p>If anything in this summary raised a question, the FAQ tab probably answers it. After that, the technical tabs go into the detail behind everything described above.</p>
+  </div>
+
+  <div class="panel-foot"><span>HVG Technical Document · v5.0</span><span>00 / 11 · Plain English Summary</span></div>
+</section>
+
+<section class="panel layman-panel" id="panel-1">
+  <div class="section-eyebrow">// 01 · FREQUENTLY ASKED QUESTIONS</div>
+  <h2>The questions people actually ask.</h2>
+  <p class="lead-text">These are the questions that come up most often when someone first hears about the platform. Each answer is written in plain language. If your question isn't here, the technical tabs that follow will probably cover it. If they don't, send it to me and it'll be in the next version.</p>
+  <div class="faq-list">
+    <div class="faq-item"><div class="faq-q"><span class="faq-q-num">Q01</span>Where exactly are our subscribers' ID copies stored?</div><div class="faq-a">On encrypted servers in Johannesburg. They're scrambled (encrypted) so even the people running the data centre can't read them. We keep two backup copies elsewhere: one encrypted copy in Germany, and one on a hard drive at HVG headquarters in Centurion. Three copies in total, in three different places.</div></div>
+    <div class="faq-item"><div class="faq-q"><span class="faq-q-num">Q02</span>Can the developer see subscribers' passwords?</div><div class="faq-a">No. Passwords are scrambled the moment they're typed in, using a one way process called hashing. I literally cannot reverse it. If a subscriber forgets their password, the only option is to reset it. There's no "recover the old one" button because the old one cannot be retrieved by anyone, ever.</div></div>
+    <div class="faq-item"><div class="faq-q"><span class="faq-q-num">Q03</span>What happens if I'm unavailable for a long period?</div><div class="faq-a">The code is stored in a private GitHub repository owned by HVG. Any qualified developer can pick it up and continue. The platform uses standard, well documented technologies, not anything proprietary. The Managed Service Agreement also covers handover terms in writing.</div></div>
+    <div class="faq-item"><div class="faq-q"><span class="faq-q-num">Q04</span>What if PayFast goes down for a few hours?</div><div class="faq-a">Existing subscribers aren't affected. Their access continues. New subscribers can't complete a payment until PayFast comes back up. We can put a notice on the website explaining the delay. Once PayFast is back, everything resumes automatically.</div></div>
+    <div class="faq-item"><div class="faq-q"><span class="faq-q-num">Q05</span>What if Brevo (the email service) goes down?</div><div class="faq-a">Emails get queued and sent when Brevo comes back up. Nothing is lost. The platform itself keeps working, and users don't notice anything except a slight delay in some notifications.</div></div>
+    <div class="faq-item"><div class="faq-q"><span class="faq-q-num">Q06</span>What if the main server goes down?</div><div class="faq-a">Monitoring catches it within a minute and sends me an SMS. I restore or reboot the server. If something has gone seriously wrong, like a corrupted disk, I restore from the most recent backup. Backup restoration is tested every month so we know it works. Full disaster scenarios are in the next tab.</div></div>
+    <div class="faq-item"><div class="faq-q"><span class="faq-q-num">Q07</span>Can a subscriber who has cancelled still access the courses?</div><div class="faq-a">No. The moment a subscription is cancelled or suspended, the platform tells the HVG LMS to lock that user out. The two systems always agree on who's allowed in, so there's never a window where a lapsed subscriber can sneak in.</div></div>
+    <div class="faq-item"><div class="faq-q"><span class="faq-q-num">Q08</span>Can someone share their login with a friend?</div><div class="faq-a">Technically yes, in the sense that we can't stop two people in different places typing the same password. But the platform tracks logins and flags suspicious activity. Logging in from two very different locations within minutes triggers a security alert by email. The Terms and Conditions also prohibit account sharing.</div></div>
+    <div class="faq-item"><div class="faq-q"><span class="faq-q-num">Q09</span>Could a hacker steal our ambassadors' banking details?</div><div class="faq-a">The banking details are encrypted at the field level inside the database. Even if someone managed to break in and copy the database, the banking details would be scrambled and unreadable without the encryption key, which is stored separately. Banking details also never appear on the public site. They only show up in the secure admin panel for HVG staff with proper access.</div></div>
+    <div class="faq-item"><div class="faq-q"><span class="faq-q-num">Q10</span>How do we know the backups actually work?</div><div class="faq-a">Every month I restore the most recent backup to a test server and confirm it works. Backups that are never tested are not really backups. This is non negotiable.</div></div>
+    <div class="faq-item"><div class="faq-q"><span class="faq-q-num">Q11</span>What if a real subscriber gets locked out by mistake?</div><div class="faq-a">They click "forgot password", get a reset link by email, and they're back in within a minute. If something more serious is happening, like an account locked because of suspicious activity, an admin can unlock it from the admin panel.</div></div>
+    <div class="faq-item"><div class="faq-q"><span class="faq-q-num">Q12</span>How quickly does a new subscriber get into the platform after paying?</div><div class="faq-a">About five seconds. The moment PayFast confirms the payment, the platform activates the subscription and the user is automatically logged in to their dashboard. They never need to wait for an admin to do anything.</div></div>
+    <div class="faq-item"><div class="faq-q"><span class="faq-q-num">Q13</span>How do refunds work?</div><div class="faq-a">Refunds are processed by an admin through PayFast. The admin opens the user's record, clicks refund, and PayFast credits the card. The platform records the refund and emails the user to confirm.</div></div>
+    <div class="faq-item"><div class="faq-q"><span class="faq-q-num">Q14</span>Can I see who has logged in recently?</div><div class="faq-a">Yes. The admin panel shows a log of every login attempt: who, when, from where (IP address), and whether it was successful. Failed attempts are flagged in red.</div></div>
+    <div class="faq-item"><div class="faq-q"><span class="faq-q-num">Q15</span>What if an ambassador disputes their commission?</div><div class="faq-a">Every commission is tied to a specific paid subscription, with a date and a reference number. The admin can pull up any ambassador's history and show exactly which referrals they were paid for, when, and how much. Nothing is fuzzy or unaccounted for.</div></div>
+    <div class="faq-item"><div class="faq-q"><span class="faq-q-num">Q16</span>What does it cost to add another 1 000 subscribers?</div><div class="faq-a">At Tier 1 (under 500 subscribers), nothing extra. Once you cross 500 active subscribers, you move to Tier 2, which costs around R4 200 a month total. So adding 1 000 subscribers in one go would push you to Tier 2, costing roughly R1 250 more per month than Tier 1. After that, the next jump is at 2 000 subscribers.</div></div>
+    <div class="faq-item"><div class="faq-q"><span class="faq-q-num">Q17</span>How do we add a new admin user?</div><div class="faq-a">An existing admin opens the admin panel, clicks "add admin", and enters the new person's name and email. The new admin gets an email to set their password. They are required to set up two factor authentication on their first login. No exceptions for admins.</div></div>
+    <div class="faq-item"><div class="faq-q"><span class="faq-q-num">Q18</span>Can a subscriber just be a subscriber without becoming an ambassador?</div><div class="faq-a">Yes. Most subscribers will never become ambassadors. Becoming an ambassador is optional and requires signing the ICA. You can use the platform indefinitely as a subscriber and never go further than that.</div></div>
+    <div class="faq-item"><div class="faq-q"><span class="faq-q-num">Q19</span>Why do we need a staging server? Isn't that just extra cost for nothing?</div><div class="faq-a">Staging is where I test new code or new features in a real environment before they touch the live platform. If something is broken, I find it on staging where no real users are affected, fix it, and only then push it to production. Without staging, the only way to test a change would be to push it live and hope. The R250 a month for staging is cheap insurance.</div></div>
+    <div class="faq-item"><div class="faq-q"><span class="faq-q-num">Q20</span>What's the difference between the Subscriber Hub and the Ambassador Hub?</div><div class="faq-a">The Subscriber Hub is what every paying subscriber sees: courses, jobs, ebooks, account. The Ambassador Hub is an extended dashboard that unlocks once a subscriber signs the ICA. It has the referral tools, downline view, and earnings. Everyone gets the Subscriber Hub. Only ambassadors get both.</div></div>
+    <div class="faq-item"><div class="faq-q"><span class="faq-q-num">Q21</span>Could someone get into the HVG LMS without going through HVG first?</div><div class="faq-a">No. The HVG LMS user accounts are created by the platform with passwords the user never sees. The only way in is through the HVG dashboard, which generates a one time login link. Direct logins to the LMS are blocked for subscriber accounts.</div></div>
+    <div class="faq-item"><div class="faq-q"><span class="faq-q-num">Q22</span>What happens if someone tries to use a stolen credit card?</div><div class="faq-a">PayFast handles fraud screening on every payment. Suspicious cards are declined before they ever reach us. If a fraudulent payment does slip through and is charged back later, PayFast notifies the platform, the subscription is suspended, and any commission paid to the referring ambassador is reversed.</div></div>
+    <div class="faq-item"><div class="faq-q"><span class="faq-q-num">Q23</span>How do we comply with POPIA when an ambassador resigns?</div><div class="faq-a">Their personal information (name, contact details, ID copy) can be deleted on request. Their financial records (commissions, payouts) must be kept for seven years under SARS rules, but they're kept separately and disconnected from any identifying information. The admin panel has a "process erasure request" button that handles all of this in one go.</div></div>
+    <div class="faq-item"><div class="faq-q"><span class="faq-q-num">Q24</span>What if two subscribers try to sign up with the same email address?</div><div class="faq-a">The second one gets an error telling them an account already exists with that email and offering them a password reset. Email addresses must be unique across the platform.</div></div>
+    <div class="faq-item"><div class="faq-q"><span class="faq-q-num">Q25</span>Can the platform handle a sudden spike, for example after a TV interview or a viral post?</div><div class="faq-a">At launch (Tier 1) the platform handles around 40 simultaneous users comfortably. If we expect a big spike, we can move to a higher tier in advance. Cloudflare also helps absorb sudden traffic by caching pages at the edge, so a marketing spike doesn't always translate into more load on the actual server.</div></div>
+  </div>
+  <div class="callout"><h4>Got a question that isn't here?</h4><p>Send it to me and it'll be added to the next version of this document. The FAQ should grow over time as new questions come up from the team.</p></div>
+
+  <h3 style="margin-top:48px">Glossary</h3>
+  <p>Quick reference for the acronyms and technical terms that appear throughout this document. In alphabetical order, in plain language, so nobody has to stop reading to Google something.</p>
+
+  <div class="glossary">
+    <div class="glossary-item">
+      <div class="glossary-term">2FA <span class="full">Two Factor Authentication</span></div>
+      <div class="glossary-def">A second verification step after your password, usually a 6 digit code from an app on your phone. Even if someone steals your password, they still can't log in without your phone. Mandatory for HVG admins, optional for subscribers.</div>
+    </div>
+    <div class="glossary-item">
+      <div class="glossary-term">API <span class="full">Application Programming Interface</span></div>
+      <div class="glossary-def">The way two pieces of software talk to each other. When HVG creates a user in the HVG LMS, it's doing so through the LMS API. Think of it as a structured set of messages that one system can send another.</div>
+    </div>
+    <div class="glossary-item">
+      <div class="glossary-term">bcrypt</div>
+      <div class="glossary-def">A password scrambling algorithm. Turns a plain text password into an irreversible hash that can be checked against future logins but never turned back into the original. Even the developer cannot reverse it. Cost factor 12 means it takes about a quarter of a second per check, which is slow enough to make brute force attacks impractical.</div>
+    </div>
+    <div class="glossary-item">
+      <div class="glossary-term">CSRF <span class="full">Cross Site Request Forgery</span></div>
+      <div class="glossary-def">An attack where a malicious website tricks your browser into secretly submitting a form to another site you're logged into. Prevented by attaching a secret token to every form that the attacker cannot guess.</div>
+    </div>
+    <div class="glossary-item">
+      <div class="glossary-term">DKIM <span class="full">DomainKeys Identified Mail</span></div>
+      <div class="glossary-def">A cryptographic signature added to every email the platform sends that proves it genuinely came from highvistaguild.co.za and was not tampered with along the way. Receiving mail servers check it before deciding if an email is legitimate or spam.</div>
+    </div>
+    <div class="glossary-item">
+      <div class="glossary-term">DMARC <span class="full">Domain based Message Authentication</span></div>
+      <div class="glossary-def">The policy layer that sits on top of SPF and DKIM. It tells receiving mail servers what to do if an email claiming to be from HVG fails the authentication checks: reject it, quarantine it, or let it through with a warning.</div>
+    </div>
+    <div class="glossary-item">
+      <div class="glossary-term">DSAR <span class="full">Data Subject Access Request</span></div>
+      <div class="glossary-def">A formal request from a user to see, correct, or delete all personal information the Guild holds about them. POPIA gives users this right and gives HVG 30 days to respond. The admin panel has a built in button to fulfil these.</div>
+    </div>
+    <div class="glossary-item">
+      <div class="glossary-term">FNB <span class="full">First National Bank</span></div>
+      <div class="glossary-def">The South African bank HVG uses for ambassador payouts. The platform exports monthly commissions in FNB's Batch EFT CSV format so the admin can upload one file and pay everyone in one click.</div>
+    </div>
+    <div class="glossary-item">
+      <div class="glossary-term">ICA <span class="full">Independent Contractor Agreement</span></div>
+      <div class="glossary-def">The legal contract a subscriber signs to become a paid ambassador. Establishes them as an independent contractor rather than an employee, which matters for tax and labour law. Generated and signed digitally on the platform, with cryptographic proof of consent.</div>
+    </div>
+    <div class="glossary-item">
+      <div class="glossary-term">JWT <span class="full">JSON Web Token</span></div>
+      <div class="glossary-def">A short, signed credential the platform hands to your browser when you log in. Your browser sends it back on every subsequent request to prove you're still you. Expires every 15 minutes and auto refreshes so a stolen token has a short useful life.</div>
+    </div>
+    <div class="glossary-item">
+      <div class="glossary-term">MRR <span class="full">Monthly Recurring Revenue</span></div>
+      <div class="glossary-def">The total predictable income from all active subscriptions in a given month. At 500 subscribers paying R500 each, MRR is R250 000 per month. The headline number for any subscription business.</div>
+    </div>
+    <div class="glossary-item">
+      <div class="glossary-term">PITR <span class="full">Point In Time Recovery</span></div>
+      <div class="glossary-def">A database backup technique that lets you restore the database to any specific second in the past, not just the last nightly snapshot. Shrinks worst case data loss from 24 hours to about 30 seconds. Enabled on the HVG platform from day one.</div>
+    </div>
+    <div class="glossary-item">
+      <div class="glossary-term">POPIA <span class="full">Protection of Personal Information Act</span></div>
+      <div class="glossary-def">South Africa's privacy law, similar in spirit to Europe's GDPR. Sets the rules for how personal information must be collected, stored, used and protected. Governs everything from consent boxes on forms to breach notification timelines.</div>
+    </div>
+    <div class="glossary-item">
+      <div class="glossary-term">RPO <span class="full">Recovery Point Objective</span></div>
+      <div class="glossary-def">The maximum amount of data you are willing to lose in a disaster, measured in time. A 24 hour RPO means you accept losing up to a day of data. With PITR enabled, the HVG RPO is under a minute.</div>
+    </div>
+    <div class="glossary-item">
+      <div class="glossary-term">SARS <span class="full">South African Revenue Service</span></div>
+      <div class="glossary-def">The tax authority. Ambassadors are independent contractors, which means they are responsible for their own tax. HVG generates SARS compliant commission statements each month and an annual tax certificate so ambassadors have the paperwork they need.</div>
+    </div>
+    <div class="glossary-item">
+      <div class="glossary-term">SPF <span class="full">Sender Policy Framework</span></div>
+      <div class="glossary-def">A small DNS record that says "Brevo is allowed to send email on behalf of highvistaguild.co.za". Without it, mail servers on the receiving end assume our emails might be forged and send them to spam.</div>
+    </div>
+    <div class="glossary-item">
+      <div class="glossary-term">SSO <span class="full">Single Sign On</span></div>
+      <div class="glossary-def">One login that works across multiple systems. On HVG, a single login to the website also opens the HVG LMS automatically without a second password. Implemented via API on the standard LMS plan.</div>
+    </div>
+    <div class="glossary-item">
+      <div class="glossary-term">TLS <span class="full">Transport Layer Security</span></div>
+      <div class="glossary-def">The encryption protocol that puts the "s" in "https". Scrambles everything travelling between a browser and our server so anyone intercepting it on coffee shop wifi sees only nonsense. The HVG platform enforces TLS 1.3, the latest version.</div>
+    </div>
+    <div class="glossary-item">
+      <div class="glossary-term">TOTP <span class="full">Time based One Time Password</span></div>
+      <div class="glossary-def">The 6 digit code that changes every 30 seconds in apps like Google Authenticator and Authy. Used as the second factor in 2FA. Even if the attacker has your password, they still need your phone to get the current code.</div>
+    </div>
+    <div class="glossary-item">
+      <div class="glossary-term">VPS <span class="full">Virtual Private Server</span></div>
+      <div class="glossary-def">A slice of a physical server rented from a hosting provider, running its own isolated operating system. Cheaper than a dedicated server but more powerful and flexible than shared hosting. The HVG production server is a managed Linux VPS.</div>
+    </div>
+    <div class="glossary-item">
+      <div class="glossary-term">WAF <span class="full">Web Application Firewall</span></div>
+      <div class="glossary-def">A filter that sits in front of the platform and blocks known attack patterns (SQL injection, cross site scripting, path traversal) before they ever reach the application. The HVG WAF is provided by Cloudflare and updated continuously against new threats.</div>
+    </div>
+  </div>
+
+  <div class="panel-foot"><span>HVG Technical Document · v5.0</span><span>01 / 11 · FAQ</span></div>
+</section>
+
+<section class="panel layman-panel emergency-panel" id="panel-2">
+  <div class="section-eyebrow">// 02 · IN CASE OF EMERGENCY</div>
+  <h2>When something goes wrong.</h2>
+  <p class="lead-text">No platform is immune to failures. The question isn't whether something will go wrong, it's how prepared we are when it does. This tab walks through every realistic disaster scenario and explains what happens, what we lose, and what we get back. None of this is theoretical. Every scenario in here has a tested response.</p>
+
+  <h3>The core question: what do we actually lose if we restore from yesterday's backup?</h3>
+  <p>Honest answer first: if we restore yesterday's backup naively, we lose everything that happened between the backup and the moment of failure. With daily backups alone, that gap can be up to 24 hours. In the technical world this is called the RPO, the Recovery Point Objective. A 24 hour RPO is fine for a personal blog. It's too loose for a platform that takes real money from real people.</p>
+  <p>The good news comes in two parts. First, not all of that "lost" data is actually lost. Second, there's a better way to back up that shrinks the window from 24 hours down to about 30 seconds, and it costs almost nothing extra.</p>
+
+  <h3>What's NOT lost (recoverable from external systems)</h3>
+  <p>The HVG database is not the only place these events are recorded. Several outside systems keep their own records, and they become our audit trail when we need to reconstruct.</p>
+
+  <div class="grid-2">
+    <div class="card"><h4>Payments are safe</h4><p>PayFast keeps its own record of every transaction, with timestamps, amounts, card tokens, and the email of the payer. If HVG loses eight hours of payments, PayFast still has all of them. Recovery becomes: restore from backup, export the PayFast transaction log for the missing window, re import each one into HVG. Subscribers get their access back without paying again.</p></div>
+    <div class="card"><h4>LMS accounts are safe</h4><p>The HVG LMS keeps its own user list. If HVG created 12 LMS accounts in the missing window and lost the link between them and the HVG records, we pull the LMS user list, match by email, and re link them. No subscriber loses access to their courses.</p></div>
+    <div class="card"><h4>Email history is safe</h4><p>Brevo logs every email it sent. We can see exactly which welcome emails went out, to whom, and when. If we needed to know "did Sarah Mokoena sign up between 2pm and 6pm yesterday", Brevo can tell us.</p></div>
+    <div class="card"><h4>Course completions are safe</h4><p>The LMS tracks them independently. A restored backup loses HVG's mirror of completion data, but it can be re fetched from the LMS via API.</p></div>
+  </div>
+
+  <p>What is genuinely lost in the gap: profile edits the subscriber made (their address, their phone number), banking detail updates, and any new manual notes admins wrote. These can't be reconstructed from anywhere else. They have to be re entered or accepted as gone.</p>
+
+  <div class="callout green"><h4>The realistic worst case</h4><p>The worst case is not "we lose 24 hours of business". It's "we lose 24 hours of in platform changes, but we can rebuild the subscriber list and the financial picture from PayFast and the LMS within an hour or two".</p></div>
+
+  <h3>The better way: continuous backup (point in time recovery)</h3>
+  <p>Daily backups are the wrong tool for a financial platform. The right tool is point in time recovery, usually shortened to PITR. PostgreSQL has it built in, and it costs almost nothing to enable.</p>
+  <p>It works like this. We take a full backup once a day as usual. But we also continuously ship the database's transaction log (called the write ahead log) to backup storage in near real time. The transaction log is a list of every single change happening to the database, written down as it happens.</p>
+  <p>When we need to recover, we don't just restore yesterday's full backup. We restore yesterday's backup, then replay the transaction log on top of it up to the exact second before the disaster. Want to recover to 3:17pm yesterday afternoon, two seconds before the database was corrupted? We can do that. Want to recover to right now minus thirty seconds? We can do that too.</p>
+  <p>The result: instead of losing up to 24 hours of data, we lose maybe 30 seconds. Often less.</p>
+  <p>The cost of adding PITR is essentially nothing. The transaction log files are small (a few hundred megabytes per day at HVG's scale), they go into the same Hetzner backup bucket the daily backups already use, and the only extra work is configuring PostgreSQL to ship them. <strong>This is enabled from day one. It's already in the build plan.</strong></p>
+
+  <h3>The hot standby option for higher tiers</h3>
+  <p>PITR shrinks the window to seconds but still requires a manual restore process. The next level up is running a second PostgreSQL server (the "standby") that copies every write from the main server in real time, usually within milliseconds. If the main server dies, we promote the standby, point traffic at it, and we're back online with zero data loss and very little downtime.</p>
+  <p>This is overkill at Tier 1. It would double the database cost for a platform with under 500 subscribers. But it's already baked into the Tier 3 plan as "Managed PostgreSQL with read replica". So at the point HVG hits 2 000 subscribers and revenue justifies it, the standby comes in automatically as part of the tier upgrade.</p>
+
+  <h3>Every realistic disaster scenario</h3>
+
+  <div class="scenario"><div class="scenario-title">The main server crashes</div><p>Monitoring catches it within a minute and sends me an SMS. If it's a temporary hiccup (out of memory, runaway process), a reboot fixes it within minutes. If it's something worse (a hardware failure at the data centre), I rebuild on a fresh VPS from the most recent backup. Total downtime: usually under 30 minutes, worst case 2 hours.</p></div>
+
+  <div class="scenario"><div class="scenario-title">The database gets corrupted</div><p>This is what PITR is for. I restore yesterday's full backup, replay the transaction log up to the moment before corruption, and the database is back. Data loss: under a minute. Total downtime: usually under an hour.</p></div>
+
+  <div class="scenario"><div class="scenario-title">The data centre goes offline</div><p>Both Xneelo and RSAWEB run multiple data centres. If one goes down, they typically failover within minutes. If the failover doesn't happen automatically (rare), I provision a new server at a different ZA host using the most recent backup from Hetzner. Downtime in this worst case: a few hours. The DNS change to point traffic at the new server takes another hour or so to propagate.</p></div>
+
+  <div class="scenario"><div class="scenario-title">PayFast has an outage</div><p>Existing subscribers are not affected. Their access continues. New subscribers can't complete a payment until PayFast comes back up. I put a banner on the website explaining the delay. PayFast outages are usually measured in minutes, occasionally an hour or two. Recurring billing that was due during the outage is automatically retried by PayFast when they come back.</p></div>
+
+  <div class="scenario"><div class="scenario-title">Brevo has an outage</div><p>Emails get queued in the platform and sent when Brevo comes back. Nothing is lost. Users don't notice anything except a delay in some notifications. The most user visible impact would be a delayed welcome email for someone who signed up during the outage.</p></div>
+
+  <div class="scenario"><div class="scenario-title">The HVG LMS has an outage</div><p>The HVG website itself keeps working. Subscribers can still log in to their dashboard and see everything except the actual courses. The "Open my courses" button shows a friendly "courses temporarily unavailable" message until the LMS comes back. No data loss either side.</p></div>
+
+  <div class="scenario"><div class="scenario-title">Cloudflare has a global outage</div><p>This has happened twice in the last few years and made worldwide news. While Cloudflare is down, the website becomes unreachable for most visitors. There's no fix on our end, we just wait. These outages are typically resolved within an hour. After Cloudflare comes back, everything resumes automatically.</p></div>
+
+  <div class="scenario"><div class="scenario-title">A subscriber's account is compromised</div><p>Either the subscriber notices, or our anomaly detection flags it (unusual login location, multiple failed attempts, banking detail changed). I immediately suspend the account, force a password reset, and review the audit log to see what was accessed or changed. Any unauthorised changes are rolled back manually.</p></div>
+
+  <div class="scenario"><div class="scenario-title">An admin account is compromised</div><p>This is the worst case for access control. Because admins use mandatory two factor authentication and all admin actions are logged, the attacker would need both the password and the 2FA device. If it happened anyway, I'd see it immediately in the audit log, lock the admin account, force re authentication on all admins, and review every action that admin took during the compromise window. This is why admins are required to use strong unique passwords stored in a password manager.</p></div>
+
+  <div class="scenario"><div class="scenario-title">We get hit by a ransomware attack</div><p>Ransomware works by encrypting files and demanding payment to decrypt them. Our defences against this: SSH key only access (no password to brute force), no Windows desktop on the server, encrypted backups stored off site that the attacker can't reach, and three independent backup locations. If the worst happened, we wipe the server, rebuild from backup, and we lose at most a few minutes thanks to PITR. We do not pay ransoms.</p></div>
+
+  <div class="scenario"><div class="scenario-title">A data breach (POPIA scenario)</div><p>POPIA gives us 72 hours to notify the Information Regulator and the affected subscribers. The incident response runbook covers exactly what to do: contain the breach, identify what was accessed, assess the impact, prepare the regulator notification, prepare the user notification, and coordinate with legal counsel before sending anything. The runbook is a written document that lives outside the platform itself, so it's accessible even when the platform isn't.</p></div>
+
+  <div class="scenario"><div class="scenario-title">I'm unavailable for an extended period</div><p>The code is in a private GitHub repository owned by HVG. Any qualified developer can pick it up. The architecture is documented in this exact document. The technologies are all mainstream (PostgreSQL, Node.js or PHP, Linux). The Managed Service Agreement covers handover terms in writing. In a real emergency where I cannot be reached, HVG can hire any competent backend developer and have them productive within a week.</p></div>
+
+  <h3>The recovery runbook</h3>
+  <p>Before launch, I'll write down the exact recovery procedure as a step by step runbook. It includes the commands to restore the database, the steps to re link the LMS, the process for replaying PayFast transactions, and the contact details for every provider. The runbook is stored somewhere both Zander and I can access in an emergency, including a printed copy in a sealed envelope at HVG headquarters in case the entire digital world is on fire.</p>
+  <p>The runbook is tested once before launch by doing a full disaster simulation on staging, so we know exactly how long the recovery takes from the moment the alarm goes off to the moment subscribers are back in. After that, it's tested again every quarter. A backup nobody knows how to restore is not a backup. A runbook nobody has practised is not a runbook.</p>
+
+  <div class="callout red"><h4>The honest summary, for when the IT advisor asks</h4><p>At launch, with PITR enabled, the realistic worst case data loss in a database disaster is under one minute, not 24 hours. The remaining minute can almost always be reconstructed from PayFast, Brevo, and the HVG LMS, all of which keep independent records. At Tier 3 and above, a hot standby brings the worst case to essentially zero. Every disaster scenario has a written response. The runbook is tested quarterly. The platform is built to keep working even when individual pieces of it have problems.</p></div>
+
+  <div class="panel-foot"><span>HVG Technical Document · v5.0</span><span>02 / 11 · In Case of Emergency</span></div>
+</section>
+<section class="panel" id="panel-3">
+  <div class="section-eyebrow">// 03 · TECHNICAL OVERVIEW</div>
+  <h2>One platform. Three audiences. One login.</h2>
+  <p class="lead-text">High Vista Guild replaces the existing WordPress, WooCommerce and AffiliateWP stack with a single purpose built platform. Three user roles (subscribers, ambassadors, admins) share one set of credentials, with the HVG LMS reached transparently through single sign on.</p>
+
+  <h3>The platform at a glance</h3>
+
+  <div class="arch-wrap">
+    <svg class="arch-svg" viewBox="0 0 900 540" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="centerGrad" cx="50%" cy="50%">
+          <stop offset="0%" stop-color="rgba(232,120,26,0.4)"/>
+          <stop offset="100%" stop-color="rgba(232,120,26,0)"/>
+        </radialGradient>
+      </defs>
+      <circle cx="450" cy="270" r="140" fill="url(#centerGrad)"/>
+      <line class="conn-line" x1="450" y1="270" x2="450" y2="90"/>
+      <line class="conn-line" x1="450" y1="270" x2="730" y2="155"/>
+      <line class="conn-line" x1="450" y1="270" x2="800" y2="350"/>
+      <line class="conn-line" x1="450" y1="270" x2="650" y2="470"/>
+      <line class="conn-line" x1="450" y1="270" x2="250" y2="470"/>
+      <line class="conn-line" x1="450" y1="270" x2="100" y2="350"/>
+      <line class="conn-line" x1="450" y1="270" x2="170" y2="155"/>
+      <circle class="ring-pulse" cx="450" cy="270" r="55"/>
+      <g class="node-glow">
+        <circle class="node-bg-center" cx="450" cy="270" r="55"/>
+        <text class="node-label-center" x="450" y="263">HVG</text>
+        <text class="node-label-center" x="450" y="283">PLATFORM</text>
+      </g>
+      <g><rect class="node-bg" x="385" y="55" width="130" height="60" rx="6"/><text class="node-label" x="450" y="80">SUBSCRIBER</text><text class="node-sub" x="450" y="98">browser · mobile</text></g>
+      <g><rect class="node-bg" x="665" y="125" width="130" height="60" rx="6"/><text class="node-label" x="730" y="150">PAYFAST</text><text class="node-sub" x="730" y="168">recurring billing</text></g>
+      <g><rect class="node-bg" x="735" y="320" width="130" height="60" rx="6"/><text class="node-label" x="800" y="345">BREVO</text><text class="node-sub" x="800" y="363">email automation</text></g>
+      <g><rect class="node-bg" x="585" y="440" width="130" height="60" rx="6"/><text class="node-label" x="650" y="465">HVG LMS</text><text class="node-sub" x="650" y="483">course library</text></g>
+      <g><rect class="node-bg" x="185" y="440" width="130" height="60" rx="6"/><text class="node-label" x="250" y="465">DOC VAULT</text><text class="node-sub" x="250" y="483">encrypted storage</text></g>
+      <g><rect class="node-bg" x="35" y="320" width="130" height="60" rx="6"/><text class="node-label" x="100" y="345">POSTGRES</text><text class="node-sub" x="100" y="363">database · PITR</text></g>
+      <g><rect class="node-bg" x="105" y="125" width="130" height="60" rx="6"/><text class="node-label" x="170" y="150">CLOUDFLARE</text><text class="node-sub" x="170" y="168">CDN · WAF · TLS</text></g>
+    </svg>
+    <div class="arch-label">// Live architecture · all roads lead to the HVG platform</div>
+  </div>
+
+  <h3>Who uses it</h3>
+  <div class="grid-3">
+    <div class="card"><div class="card-icon">👥</div><h4>Subscribers</h4><p>People paying R500 a month. Access the Subscriber Hub: courses, daily job grab, aptitude tests, ebook library, news feed, and account management.</p></div>
+    <div class="card"><div class="card-icon">🚀</div><h4>Ambassadors</h4><p>Subscribers who sign the Independent Contractor Agreement. Earn 50 percent recurring commissions. Access the Ambassador Hub: referral tools, downline tree, statements, payouts.</p></div>
+    <div class="card"><div class="card-icon">⚙️</div><h4>Admins</h4><p>HVG staff. Manage subscribers, approve ambassadors, generate payout batches as FNB CSVs, issue SARS commission statements, run the platform.</p></div>
+  </div>
+
+  <h3>What the platform does</h3>
+  <div class="grid-2">
+    <div class="card"><h4>Subscription and billing</h4><p>Account creation, PayFast recurring card billing at R500 a month, automatic suspension on failed payment, self service cancellation, reactivation, billing history.</p></div>
+    <div class="card"><h4>Ambassador onboarding</h4><p>Application form, ID verification, ICA generation as a legally binding signed PDF, unique referral link and QR code, downline visualisation.</p></div>
+    <div class="card"><h4>Commission engine</h4><p>Automatic attribution of every referral payment, 50 percent commission calculation, monthly statements, downline reporting, FNB batch EFT CSV output for payouts.</p></div>
+    <div class="card"><h4>HVG LMS integration</h4><p>Course library hosted in HVG LMS. Subscribers and ambassadors enter through the HVG dashboard with no second login, using API based single sign on.</p></div>
+    <div class="card"><h4>Document vault</h4><p>Encrypted storage of signed ICAs, ID copies, tax certificates and SARS commission statements with audit logging and 7 year retention for compliance.</p></div>
+    <div class="card"><h4>Email automation</h4><p>20 transactional and lifecycle emails through Brevo and PayFast covering onboarding, billing, referrals, payouts and marketing. Branded templates throughout.</p></div>
+  </div>
+
+  <h3>The technical stack at a glance</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th style="width:30%">Layer</th><th>Technology</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>Frontend</td><td>HTML5, modern CSS, vanilla JavaScript, Chart.js, PDF.js</td><td>Fast, no framework lock in, easy to maintain.</td></tr>
+        <tr><td>Application server</td><td>Node.js or PHP backend, REST API</td><td>Mature, well supported, deployable on any standard Linux VPS.</td></tr>
+        <tr><td>Database</td><td>PostgreSQL 16 with point in time recovery</td><td>Industry standard, ACID compliant, encrypted at rest, free.</td></tr>
+        <tr><td>Object storage</td><td>S3 compatible (RSAWEB or Hetzner)</td><td>For ICAs, IDs, tax certs. Encrypted, signed URL access.</td></tr>
+        <tr><td>Email</td><td>Brevo (transactional and marketing) plus PayFast (billing)</td><td>POPIA friendly, ZA compatible, generous limits.</td></tr>
+        <tr><td>Payments</td><td>PayFast recurring card billing</td><td>South African gateway, native ZAR, supports tokenised recurring charges.</td></tr>
+        <tr><td>LMS</td><td>HVG LMS via API SSO</td><td>Existing investment retained. Users get one login.</td></tr>
+        <tr><td>CDN and WAF</td><td>Cloudflare</td><td>DDoS protection, bot mitigation, global cache, free TLS.</td></tr>
+        <tr><td>Hosting (primary)</td><td>Xneelo or RSAWEB Cloud (Johannesburg)</td><td>POPIA preference for data residency, low ZA latency.</td></tr>
+        <tr><td>Backups</td><td>Hetzner Object Storage plus onsite NAS at Centurion HQ</td><td>3 2 1 backup rule: three copies, two media types, one off site.</td></tr>
+        <tr><td>Error tracking</td><td>Sentry</td><td>Captures crashes in real time, alerts me immediately.</td></tr>
+        <tr><td>Monitoring</td><td>UptimeRobot Pro</td><td>1 minute uptime checks with SMS alerts.</td></tr>
+        <tr><td>Code repository</td><td>GitHub Team</td><td>Version control, code reviews, deploy automation.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout"><h4>The promise to the IT advisor</h4><p>Every component on this list is industry standard, auditable, replaceable and documented. There is no proprietary lock in. If HVG ever needs to take the platform in house or migrate it elsewhere, the entire stack can be redeployed on any standard Linux infrastructure within days.</p></div>
+
+  <div class="panel-foot"><span>HVG Technical Document · v5.0</span><span>03 / 11 · Overview</span></div>
+</section>
+
+<section class="panel" id="panel-4">
+  <div class="section-eyebrow">// 04 · FRONTEND USER JOURNEY</div>
+  <h2>From homepage to first commission.</h2>
+  <p class="lead-text">The exact path a real user takes through the platform, broken into three phases. Every step is a real page, every transition is wired up, and every automated email fires at the point shown. Click a phase to walk through it.</p>
+
+  <div class="journey">
+    <div class="journey-tabs">
+      <button class="j-tab active" data-phase="1">
+        <span class="j-tab-num">Phase 01 · Steps 01 to 06</span>
+        <span class="j-tab-title">Discovery &amp; Subscription</span>
+        <span class="j-tab-sub">From first visit to active subscriber, in under a minute.</span>
+      </button>
+      <button class="j-tab" data-phase="2">
+        <span class="j-tab-num">Phase 02 · Steps 07 to 11</span>
+        <span class="j-tab-title">Ambassador Onboarding</span>
+        <span class="j-tab-sub">Subscriber signs the ICA and becomes an earning ambassador.</span>
+      </button>
+      <button class="j-tab" data-phase="3">
+        <span class="j-tab-num">Phase 03 · Steps 12 to 16</span>
+        <span class="j-tab-title">Monthly Earning Cycle</span>
+        <span class="j-tab-sub">Referrals, commission accrual, statements and payouts.</span>
+      </button>
+    </div>
+
+    <div class="j-phase active" data-phase="1">
+      <div class="phase-header">
+        <div class="phase-kicker">Phase 01 of 03</div>
+        <h3>Discovery &amp; Subscription</h3>
+        <p>A first time visitor hears about the Guild, lands on the website, and walks out the other side of this phase as a fully active subscriber with the Subscriber Hub open in front of them.</p>
+      </div>
+      <div class="timeline">
+        <div class="t-item">
+          <div class="t-marker">01</div>
+          <div class="t-card">
+            <h4>Lands on the homepage</h4>
+            <p>Visitor arrives at <strong>highvistaguild.co.za</strong> directly, through Google, from social media, or via an ambassador's referral link. If they came through a referral, that ambassador is remembered automatically for the next 90 days.</p><div class="t-meta"><span class="meta-pill meta-note"><span class="pill-ico">⏱</span>Loads in ~2 seconds</span><span class="meta-pill meta-user"><span class="pill-ico">👤</span>Referral tracked for 90 days</span></div>
+          </div>
+        </div>
+        <div class="t-item">
+          <div class="t-marker">02</div>
+          <div class="t-card">
+            <h4>Clicks "Join for R500 per month"</h4>
+            <p>They are taken to the registration page. A short form asks for their full name, email address, mobile number, and a password. They also tick boxes to agree to the Terms, Privacy Policy and Refund Policy.</p><div class="t-meta"><span class="meta-pill meta-note"><span class="pill-ico">⏱</span>~30 seconds to fill in</span><span class="meta-pill meta-user"><span class="pill-ico">👤</span>POPIA consent captured</span></div>
+          </div>
+        </div>
+        <div class="t-item">
+          <div class="t-marker">03</div>
+          <div class="t-card">
+            <h4>Account is created behind the scenes</h4>
+            <p>The platform creates their HVG account, records which ambassador referred them, and quietly creates a matching user in the HVG LMS so the courses will be ready for them. A welcome email and an email verification link both drop into their inbox within seconds.</p><div class="t-meta"><span class="meta-pill meta-email"><span class="pill-ico">✉</span><strong>B01</strong>Welcome email</span><span class="meta-pill meta-email"><span class="pill-ico">✉</span><strong>B02</strong>Verify your email</span><span class="meta-pill meta-note"><span class="pill-ico">⏱</span>Under 5 seconds</span></div>
+          </div>
+        </div>
+        <div class="t-item">
+          <div class="t-marker">04</div>
+          <div class="t-card">
+            <h4>Redirected to PayFast to pay</h4>
+            <p>They arrive at PayFast's secure payment page and enter their card details there. <strong>HVG never sees the card.</strong> PayFast stores the card as a token and prepares it for automatic monthly R500 charges.</p><div class="t-meta"><span class="meta-pill meta-user"><span class="pill-ico">🔒</span>Card stays on PayFast, never on HVG</span><span class="meta-pill meta-note"><span class="pill-ico">⏱</span>~30 seconds to enter card</span></div>
+          </div>
+        </div>
+        <div class="t-item">
+          <div class="t-marker">05</div>
+          <div class="t-card">
+            <h4>Payment is confirmed</h4>
+            <p>PayFast sends a confirmation to the platform the moment the payment goes through. The subscription is marked active, the referring ambassador's commission is recorded against the sale, and a "subscription confirmed" email is sent. PayFast sends its own receipt separately.</p><div class="t-meta"><span class="meta-pill meta-email"><span class="pill-ico">✉</span><strong>B04</strong>Subscription confirmed</span><span class="meta-pill meta-email"><span class="pill-ico">✉</span><strong>P01</strong>PayFast payment receipt</span><span class="meta-pill meta-note"><span class="pill-ico">⏱</span>Instant activation</span></div>
+          </div>
+        </div>
+        <div class="t-item">
+          <div class="t-marker">06</div>
+          <div class="t-card">
+            <h4>Lands inside the Subscriber Hub</h4>
+            <p>The user is automatically logged in and sees their new dashboard: courses, the daily job grab feed, the ebook library, their account. A prominent "Become an Ambassador" call to action invites them deeper when they are ready.</p><div class="t-meta"><span class="meta-pill meta-user"><span class="pill-ico">👤</span>Already logged in automatically</span><span class="meta-pill meta-note"><span class="pill-ico">⏱</span>Total signup: about 90 seconds</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="j-phase" data-phase="2">
+      <div class="phase-header">
+        <div class="phase-kicker">Phase 02 of 03</div>
+        <h3>Ambassador Onboarding</h3>
+        <p>A subscriber decides to become an ambassador. They sign the Independent Contractor Agreement digitally and unlock the Ambassador Hub. From that moment on, they earn R250 for every person they refer.</p>
+      </div>
+      <div class="timeline">
+        <div class="t-item">
+          <div class="t-marker">07</div>
+          <div class="t-card">
+            <h4>Clicks "Become an Ambassador"</h4>
+            <p>From the Subscriber Hub, they tap the Become an Ambassador button. They land on the ICA gate page, which explains in plain language what they are agreeing to and what information they need to provide.</p><div class="t-meta"><span class="meta-pill meta-user"><span class="pill-ico">👤</span>Optional, most subscribers stay as subscribers</span></div>
+          </div>
+        </div>
+        <div class="t-item">
+          <div class="t-marker">08</div>
+          <div class="t-card">
+            <h4>Completes the ambassador application</h4>
+            <p>They provide their ID number, banking details for payouts, tax number, and residential address. They upload a copy of their ID. The upload goes straight into the encrypted document vault. The ID file never touches the application server.</p><div class="t-meta"><span class="meta-pill meta-note"><span class="pill-ico">⏱</span>~3 to 5 minutes to complete</span><span class="meta-pill meta-user"><span class="pill-ico">🔒</span>ID uploaded straight to encrypted vault</span></div>
+          </div>
+        </div>
+        <div class="t-item">
+          <div class="t-marker">09</div>
+          <div class="t-card">
+            <h4>ICA is generated as a legally binding PDF</h4>
+            <p>The platform builds their personalised Independent Contractor Agreement, with their details, the date, and a unique agreement number. They sign it on screen with their finger or mouse. The signed PDF is locked with a cryptographic fingerprint, and the date, time and IP address are recorded as proof of consent.</p><div class="t-meta"><span class="meta-pill meta-user"><span class="pill-ico">✍</span>Signed on screen with finger or mouse</span><span class="meta-pill meta-user"><span class="pill-ico">⚖</span>Legally binding with full audit trail</span></div>
+          </div>
+        </div>
+        <div class="t-item">
+          <div class="t-marker">10</div>
+          <div class="t-card">
+            <h4>Ambassador account is activated</h4>
+            <p>The signed ICA is stored in the document vault. Their account is upgraded to ambassador. A unique referral link and QR code are generated for them. A confirmation email goes out with a copy of the signed agreement attached.</p><div class="t-meta"><span class="meta-pill meta-email"><span class="pill-ico">✉</span><strong>B08</strong>ICA signed confirmation</span><span class="meta-pill meta-email"><span class="pill-ico">✉</span><strong>B09</strong>Ambassador welcome pack</span><span class="meta-pill meta-user"><span class="pill-ico">🔗</span>Referral link + QR code ready</span></div>
+          </div>
+        </div>
+        <div class="t-item">
+          <div class="t-marker">11</div>
+          <div class="t-card">
+            <h4>Lands inside the Ambassador Hub</h4>
+            <p>The Ambassador Hub now unlocks alongside the Subscriber Hub. Nine new sections become available: Overview, Referral Tools, Downline Tree, Earnings and Statements, Payouts, Performance, Resources, Profile, and Help.</p><div class="t-meta"><span class="meta-pill meta-user"><span class="pill-ico">🎉</span>9 new sections unlock</span><span class="meta-pill meta-note"><span class="pill-ico">⏱</span>Immediate</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="j-phase" data-phase="3">
+      <div class="phase-header">
+        <div class="phase-kicker">Phase 03 of 03</div>
+        <h3>Monthly Earning Cycle</h3>
+        <p>The ambassador shares their referral link and starts earning. Every month the platform tallies commissions, generates statements automatically, and prepares a payout batch the admin can upload to FNB in one click.</p>
+      </div>
+      <div class="timeline">
+        <div class="t-item">
+          <div class="t-marker">12</div>
+          <div class="t-card">
+            <h4>Ambassador shares their referral link</h4>
+            <p>Via WhatsApp, Facebook, in person QR code, or printed material. Every click through the link is tracked, and every conversion is automatically credited to the ambassador who sent it.</p><div class="t-meta"><span class="meta-pill meta-user"><span class="pill-ico">📱</span>WhatsApp, QR code, link, print</span><span class="meta-pill meta-note"><span class="pill-ico">⏱</span>90 day attribution window</span></div>
+          </div>
+        </div>
+        <div class="t-item">
+          <div class="t-marker">13</div>
+          <div class="t-card">
+            <h4>A referral subscribes and commission accrues</h4>
+            <p>The moment the referred person's R500 payment goes through, R250 is automatically credited to the ambassador's earnings. A "you earned R250" notification email is sent instantly so they know in real time.</p><div class="t-meta"><span class="meta-pill meta-email"><span class="pill-ico">✉</span><strong>B11</strong>Referral notification to ambassador</span><span class="meta-pill meta-email"><span class="pill-ico">✉</span><strong>B04</strong>Welcome email to new subscriber</span><span class="meta-pill meta-user"><span class="pill-ico">💰</span>R250 credited instantly</span></div>
+          </div>
+        </div>
+        <div class="t-item">
+          <div class="t-marker">14</div>
+          <div class="t-card">
+            <h4>Monthly statement generated automatically</h4>
+            <p>On the 1st of every month, the platform adds up every commission earned in the previous month and generates a SARS compliant statement PDF for each ambassador. The statement is emailed to them as an attachment.</p><div class="t-meta"><span class="meta-pill meta-email"><span class="pill-ico">✉</span><strong>B10</strong>Monthly commission statement</span><span class="meta-pill meta-note"><span class="pill-ico">⏱</span>1st of month, automatic</span><span class="meta-pill meta-user"><span class="pill-ico">📄</span>SARS compliant PDF</span></div>
+          </div>
+        </div>
+        <div class="t-item">
+          <div class="t-marker">15</div>
+          <div class="t-card">
+            <h4>Admin generates the payout batch</h4>
+            <p>The admin opens the payouts panel, reviews the batch, and exports it as an FNB Online Banking batch EFT file. They upload the file to FNB themselves and authorise the payment with their own banking credentials. <strong>HVG never has authority to move money from any account.</strong></p><div class="t-meta"><span class="meta-pill meta-user"><span class="pill-ico">🏦</span>Admin uses own FNB login</span><span class="meta-pill meta-user"><span class="pill-ico">✅</span>One file, one upload, one click</span></div>
+          </div>
+        </div>
+        <div class="t-item">
+          <div class="t-marker">16</div>
+          <div class="t-card">
+            <h4>Payouts marked complete</h4>
+            <p>Once the admin confirms the FNB upload was successful, every commission in the batch is marked as paid. Proof of payment is attached to the batch record. Every ambassador in the batch receives a "payout processed" email.</p><div class="t-meta"><span class="meta-pill meta-email"><span class="pill-ico">✉</span><strong>B12</strong>Payout processed to every ambassador</span><span class="meta-pill meta-user"><span class="pill-ico">📎</span>Payment proof attached to batch</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel-foot"><span>HVG Technical Document · v5.0</span><span>04 / 11 · User Journey</span></div>
+</section>
+
+<section class="panel" id="panel-5">
+  <div class="section-eyebrow">// 05 · SINGLE SIGN ON AND HVG LMS</div>
+  <h2>One login. Two systems. Zero friction.</h2>
+  <p class="lead-text">Subscribers and ambassadors should never have to remember two passwords. They log in once at HVG and the HVG LMS opens automatically with their identity already verified. This is achieved through API based single sign on.</p>
+
+  <h3>The exact sequence</h3>
+  <div class="steps">
+    <div class="step"><div class="step-num"></div><div class="step-content"><h4>Account creation creates two users at once</h4><p>When a user registers at HVG, the backend creates them in the HVG database <strong>and</strong> immediately calls the HVG LMS API to create a matching user there. The LMS user ID is stored against the HVG user record. From now on, the two are linked.</p></div></div>
+    <div class="step"><div class="step-num"></div><div class="step-content"><h4>Group enrolment is automatic</h4><p>Right after creating the user, the platform makes a second API call to add the new user to the appropriate group inside the LMS. Subscribers go into the Subscribers group. If they later become an ambassador, a third API call adds them to the Ambassadors group. The group determines which courses they have access to.</p></div></div>
+    <div class="step"><div class="step-num"></div><div class="step-content"><h4>User clicks "HVG LMS" inside their dashboard</h4><p>From the Subscriber Hub or Ambassador Hub, the user clicks the "Open HVG LMS" button. The frontend hits the HVG backend, which then talks to the LMS.</p></div></div>
+    <div class="step"><div class="step-num"></div><div class="step-content"><h4>Backend requests a one time login key from the HVG LMS</h4><p>The HVG backend makes an authenticated server to server call to the LMS API, requesting a temporary login URL for the linked user. The LMS responds with a URL containing a one time token. This call uses an admin API key that only the backend knows.</p></div></div>
+    <div class="step"><div class="step-num"></div><div class="step-content"><h4>User is redirected. They land inside the LMS, already logged in.</h4><p>The browser follows the one time URL. The LMS validates the token, creates a session, and the user is dropped into their course library. <strong>They never typed a second password.</strong> The token is single use and expires within minutes. If anyone intercepts it, it's already useless.</p></div></div>
+  </div>
+
+  <h3>What this means in practice</h3>
+  <div class="grid-2">
+    <div class="card"><div class="card-icon">🔑</div><h4>One credential set for the user</h4><p>The user only ever knows their HVG login. Password resets happen at HVG. The LMS password is generated by the system, stored encrypted, and the user never sees it.</p></div>
+    <div class="card"><div class="card-icon">🚪</div><h4>Access control is centralised</h4><p>If a subscriber's subscription lapses, HVG immediately suspends their LMS account via API. No risk of paid courses being accessed by lapsed subscribers.</p></div>
+    <div class="card"><div class="card-icon">🛠️</div><h4>No enterprise upgrade needed</h4><p>SAML based SSO would require an enterprise tier upgrade. The API based approach works on the standard plan and is just as smooth for the end user.</p></div>
+    <div class="card"><div class="card-icon">🔄</div><h4>Replaceable LMS</h4><p>If HVG ever moves to a different LMS, only the integration layer needs to change. Subscribers keep their accounts. The platform is not locked in.</p></div>
+  </div>
+
+  <div class="callout green"><h4>The bottom line</h4><p>From the user's perspective, the HVG LMS feels like a built in part of HVG. Underneath, it's a clean API integration that can be audited, monitored and replaced if needed.</p></div>
+
+  <div class="panel-foot"><span>HVG Technical Document · v5.0</span><span>05 / 11 · SSO and HVG LMS</span></div>
+</section>
+
+<section class="panel" id="panel-6">
+  <div class="section-eyebrow">// 06 · EMAIL ARCHITECTURE</div>
+  <h2>20 emails. Two providers. One brand.</h2>
+  <p class="lead-text">Every email the platform sends has a defined trigger, a defined template and a defined provider. There are 20 in total: 15 sent through Brevo (transactional, lifecycle and marketing) and 5 sent automatically by PayFast (billing receipts and failures). Together they cover every interaction a user has with the platform.</p>
+
+  <h3>Why Brevo</h3>
+  <div class="grid-3">
+    <div class="card"><div class="card-icon">🇪🇺</div><h4>POPIA friendly</h4><p>Brevo (formerly Sendinblue) is GDPR compliant out of the box, which satisfies POPIA's similar requirements. Data Processing Addendum available.</p></div>
+    <div class="card"><div class="card-icon">📨</div><h4>Transactional and marketing in one</h4><p>Single platform handles both trigger based emails (subscription confirmed) and broadcast newsletters. No second tool to pay for.</p></div>
+    <div class="card"><div class="card-icon">⚙️</div><h4>API and template editor</h4><p>Marketing team can edit templates visually without touching code. The platform triggers them via REST API. Clean separation.</p></div>
+    <div class="card"><div class="card-icon">📊</div><h4>Deliverability tracking</h4><p>Real time stats on opens, clicks, bounces, unsubscribes. Critical for monitoring delivery health and POPIA opt out compliance.</p></div>
+    <div class="card"><div class="card-icon">💰</div><h4>Affordable</h4><p>Business tier is roughly R360 a month for 20 000 emails. At launch, HVG will be sending well under this volume.</p></div>
+    <div class="card"><div class="card-icon">🔁</div><h4>Replaceable</h4><p>If Brevo ever fails to meet requirements, the email layer is abstracted. Switching to Mailgun, Postmark or SendGrid takes hours, not weeks.</p></div>
+  </div>
+
+  <h3>Brevo emails (15 total)</h3>
+  <div class="triggers">
+    <div class="trigger"><span class="trigger-num">B01</span><div><div class="trigger-name">Welcome</div><div class="trigger-desc">Sent on account creation</div></div></div>
+    <div class="trigger"><span class="trigger-num">B02</span><div><div class="trigger-name">Verify your email</div><div class="trigger-desc">Magic link verification</div></div></div>
+    <div class="trigger"><span class="trigger-num">B03</span><div><div class="trigger-name">Password reset</div><div class="trigger-desc">One time reset link, 30 minute expiry</div></div></div>
+    <div class="trigger"><span class="trigger-num">B04</span><div><div class="trigger-name">Subscription confirmed</div><div class="trigger-desc">Sent after first PayFast payment</div></div></div>
+    <div class="trigger"><span class="trigger-num">B05</span><div><div class="trigger-name">Subscription cancelled</div><div class="trigger-desc">User initiated cancellation</div></div></div>
+    <div class="trigger"><span class="trigger-num">B06</span><div><div class="trigger-name">Subscription suspended</div><div class="trigger-desc">After failed recurring payment</div></div></div>
+    <div class="trigger"><span class="trigger-num">B07</span><div><div class="trigger-name">Subscription reactivated</div><div class="trigger-desc">After payment is recovered</div></div></div>
+    <div class="trigger"><span class="trigger-num">B08</span><div><div class="trigger-name">ICA signed confirmation</div><div class="trigger-desc">PDF of signed agreement attached</div></div></div>
+    <div class="trigger"><span class="trigger-num">B09</span><div><div class="trigger-name">Ambassador welcome pack</div><div class="trigger-desc">Resources, branding, link and QR</div></div></div>
+    <div class="trigger"><span class="trigger-num">B10</span><div><div class="trigger-name">Monthly commission statement</div><div class="trigger-desc">Auto generated 1st of month</div></div></div>
+    <div class="trigger"><span class="trigger-num">B11</span><div><div class="trigger-name">Referral notification</div><div class="trigger-desc">"You earned R250" instant alert</div></div></div>
+    <div class="trigger"><span class="trigger-num">B12</span><div><div class="trigger-name">Payout processed</div><div class="trigger-desc">After admin completes FNB batch</div></div></div>
+    <div class="trigger"><span class="trigger-num">B13</span><div><div class="trigger-name">Course completion certificate</div><div class="trigger-desc">Triggered by LMS webhook</div></div></div>
+    <div class="trigger"><span class="trigger-num">B14</span><div><div class="trigger-name">Profile or banking details changed</div><div class="trigger-desc">Security alert protects against takeover</div></div></div>
+    <div class="trigger"><span class="trigger-num">B15</span><div><div class="trigger-name">Marketing newsletter</div><div class="trigger-desc">Manual broadcast, opt in only</div></div></div>
+  </div>
+
+  <h3>PayFast emails (5 total)</h3>
+  <div class="triggers">
+    <div class="trigger"><span class="trigger-num">P01</span><div><div class="trigger-name">Initial payment receipt</div><div class="trigger-desc">From PayFast on first payment</div></div></div>
+    <div class="trigger"><span class="trigger-num">P02</span><div><div class="trigger-name">Recurring payment success</div><div class="trigger-desc">Monthly billing confirmation</div></div></div>
+    <div class="trigger"><span class="trigger-num">P03</span><div><div class="trigger-name">Recurring payment failure</div><div class="trigger-desc">Card declined or insufficient funds</div></div></div>
+    <div class="trigger"><span class="trigger-num">P04</span><div><div class="trigger-name">Card expiring soon</div><div class="trigger-desc">30 days before card expiry</div></div></div>
+    <div class="trigger"><span class="trigger-num">P05</span><div><div class="trigger-name">Refund processed</div><div class="trigger-desc">When admin refunds via PayFast</div></div></div>
+  </div>
+
+  <div class="callout amber"><h4>Branding and deliverability</h4><p>Before launch, I'll configure SPF, DKIM and DMARC records on the highvistaguild.co.za domain to authenticate Brevo as a sender. This is critical. Without it, emails will land in spam folders. Templates use HVG navy and orange branding consistent with the website.</p></div>
+
+  <div class="panel-foot"><span>HVG Technical Document · v5.0</span><span>06 / 11 · Email Architecture</span></div>
+</section>
+
+<section class="panel" id="panel-7">
+  <div class="section-eyebrow">// 07 · HOSTING AND SCALING</div>
+  <h2>Where the platform lives. How it grows.</h2>
+  <p class="lead-text">The platform is hosted in South Africa for POPIA data residency and low latency, with backups stored across two additional locations. Capacity is sized to current subscriber numbers and scales up in defined tiers as the Guild grows. Every tier has known performance characteristics and known costs.</p>
+
+  <h3>Hosting recommendation</h3>
+  <div class="grid-2">
+    <div class="card" style="border-left:3px solid var(--orange)"><h4>Primary: Xneelo or RSAWEB Cloud (Johannesburg)</h4><p>Application server, database and hot files all live on a managed Linux VPS in a Tier 3 Johannesburg data centre. <strong>Why ZA hosting?</strong> POPIA expresses a clear preference for personal information to remain in South Africa. Hosting locally avoids the cross border processing complications and gives ZA users sub 50ms latency.</p></div>
+    <div class="card" style="border-left:3px solid var(--green)"><h4>Secondary: Hetzner Object Storage (EU)</h4><p>Encrypted off site backups of the database and document vault. Hetzner is one of the most cost effective cloud storage providers in the world. Encrypted at rest with keys held by HVG. Even Hetzner cannot read the data.</p></div>
+    <div class="card" style="border-left:3px solid var(--cream)"><h4>Tertiary: Onsite NAS at Centurion HQ</h4><p>A network attached storage device at HVG headquarters in Centurion Gate receives an encrypted nightly snapshot. This satisfies the 3 2 1 backup rule (three copies, two media types, one off site) and ensures recovery is possible even if both cloud providers fail simultaneously.</p></div>
+    <div class="card" style="border-left:3px solid #cbd5e8"><h4>Edge: Cloudflare</h4><p>Sits in front of the application server providing global CDN, free TLS certificates, DDoS protection, Web Application Firewall, and bot mitigation. Static assets (CSS, JS, images) are served from Cloudflare's edge. The application server only handles dynamic requests.</p></div>
+  </div>
+
+  <h3>Capacity tiers</h3>
+  <p style="max-width:780px;color:var(--gray)">Each tier is a known infrastructure configuration with known costs and known capacity. Moving between tiers takes a few hours of downtime, or zero with the load balanced tiers.</p>
+
+  <div class="grid-2" style="margin-top:24px">
+    <div class="tier recommended"><span class="tier-tag">LAUNCH</span><div class="tier-name">Tier 1 · Foundation</div><div class="tier-users">0 to 500 active subscribers</div><div class="tier-price">R2 950<small>/month</small></div><ul><li>1× VPS · 2 vCPU · 8 GB RAM · 80 GB NVMe</li><li>PostgreSQL co located on app server</li><li>Daily encrypted backups plus PITR transaction log shipping</li><li>Cloudflare Pro in front</li><li>Around 40 concurrent users comfortably</li></ul></div>
+    <div class="tier"><div class="tier-name">Tier 2 · Growth</div><div class="tier-users">500 to 2 000 active subscribers</div><div class="tier-price">R4 200<small>/month</small></div><ul><li>1× VPS · 4 vCPU · 16 GB RAM · 160 GB NVMe</li><li>Separate managed PostgreSQL instance</li><li>Daily backups plus weekly full snapshots plus PITR</li><li>Cloudflare Pro tier</li><li>Around 150 concurrent users</li></ul></div>
+    <div class="tier"><div class="tier-name">Tier 3 · Scale</div><div class="tier-users">2 000 to 7 500 active subscribers</div><div class="tier-price">R8 400<small>/month</small></div><ul><li>Load balancer plus 2× app servers (HA)</li><li>Managed PostgreSQL with read replica (hot standby)</li><li>Hourly backups, point in time recovery</li><li>Cloudflare Pro plus dedicated WAF rules</li><li>Around 600 concurrent users, zero downtime deploys</li></ul></div>
+    <div class="tier"><div class="tier-name">Tier 4 · Enterprise</div><div class="tier-users">7 500 plus active subscribers</div><div class="tier-price">R15 000<small>+/month</small></div><ul><li>Auto scaling app server group</li><li>Multi AZ database with automatic failover</li><li>Dedicated Redis cache layer</li><li>Cloudflare Business tier</li><li>2 000 plus concurrent users</li></ul></div>
+  </div>
+
+  <div class="callout"><h4>What "active subscribers" means</h4><p>An "active subscriber" is someone with a current paid subscription who logs in at least once per month. The platform's load is driven by <strong>concurrent</strong> users, not total accounts. A 5 000 subscriber Guild typically peaks at 200 to 400 concurrent users at any moment.</p></div>
+
+  <h3>Production and staging architecture</h3>
+  <p>Two parallel environments are maintained from day one:</p>
+  <div class="grid-2">
+    <div class="card"><h4>Production (highvistaguild.co.za)</h4><p>The live environment subscribers and ambassadors use. No untested code ever touches it. Deploys happen during agreed maintenance windows.</p></div>
+    <div class="card"><h4>Staging (staging.highvistaguild.co.za)</h4><p>Identical mirror of production at smaller scale (R250 a month). Every change is deployed here first, tested and approved before reaching production. Locked behind HTTP basic auth so the public never sees it.</p></div>
+  </div>
+
+  <div class="panel-foot"><span>HVG Technical Document · v5.0</span><span>07 / 11 · Hosting and Scaling</span></div>
+</section>
+
+<section class="panel" id="panel-8">
+  <div class="section-eyebrow">// 08 · DOCUMENT STORAGE</div>
+  <h2>Sensitive documents, handled correctly.</h2>
+  <p class="lead-text">High Vista Guild collects and generates documents that fall under POPIA's "special personal information" category. ID copies, banking details, signed legal contracts, tax related statements. These are not stored on the application server. They live in a dedicated, encrypted document vault with audit logging and strict access control.</p>
+
+  <h3>What gets stored</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Document type</th><th>Source</th><th>Sensitivity</th><th>Retention</th></tr></thead>
+      <tbody>
+        <tr><td>Signed ICAs (PDFs)</td><td>Generated by HVG, signed digitally</td><td>High · legal contract</td><td>7 years after termination</td></tr>
+        <tr><td>ID copies</td><td>Uploaded by ambassador</td><td>Critical · POPIA special</td><td>Until ambassador exits plus 5 years</td></tr>
+        <tr><td>Banking details</td><td>Entered in form, stored encrypted in DB (not as a document)</td><td>Critical</td><td>Until changed or ambassador exits</td></tr>
+        <tr><td>Monthly commission statements</td><td>Generated by HVG</td><td>Medium · financial</td><td>7 years (SARS requirement)</td></tr>
+        <tr><td>Payout proofs</td><td>Uploaded by admin after FNB batch</td><td>Medium</td><td>7 years</td></tr>
+        <tr><td>Tax certificates (IRP style)</td><td>Generated annually</td><td>Medium · financial</td><td>7 years</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Where documents live</h3>
+  <div class="grid-3">
+    <div class="card"><div class="card-icon">🇿🇦</div><h4>Primary: ZA object storage</h4><p>Hot copy in S3 compatible storage hosted in South Africa (RSAWEB or Xneelo). Encrypted at rest with AES 256. Access only via short lived signed URLs.</p></div>
+    <div class="card"><div class="card-icon">🇪🇺</div><h4>Backup: Hetzner Object Storage</h4><p>Encrypted backup copy in EU. Cross border processing covered by Data Processing Agreement. Encryption keys stay with HVG. Hetzner cannot read the contents.</p></div>
+    <div class="card"><div class="card-icon">🏢</div><h4>Cold copy: Centurion NAS</h4><p>Encrypted nightly snapshot to the onsite NAS at HVG headquarters. Air gapped from the internet. Recovers everything even in a worst case cloud failure.</p></div>
+  </div>
+
+  <h3>How a document is accessed</h3>
+  <div class="steps">
+    <div class="step"><div class="step-num"></div><div class="step-content"><h4>User clicks "Download my signed ICA"</h4><p>The browser hits the documents endpoint on the HVG backend.</p></div></div>
+    <div class="step"><div class="step-num"></div><div class="step-content"><h4>Backend checks the user's identity and authority</h4><p>Verifies the user is logged in, owns this document, and has not been suspended. Logs the access attempt with timestamp, user ID, IP address, and document ID.</p></div></div>
+    <div class="step"><div class="step-num"></div><div class="step-content"><h4>Backend generates a signed URL</h4><p>Creates a <strong>15 minute, single use</strong> presigned URL pointing directly at the encrypted object in storage. The URL is cryptographically signed. Tampering with it invalidates it.</p></div></div>
+    <div class="step"><div class="step-num"></div><div class="step-content"><h4>Browser downloads directly from storage</h4><p>The application server is bypassed entirely. The file streams from object storage to the user's browser. After 15 minutes, the URL is dead. If anyone forwards it or saves it, it's already useless.</p></div></div>
+  </div>
+
+  <h3>What happens during a Data Subject Access Request</h3>
+  <p>Under POPIA, any user can request a complete copy of their personal data. HVG provides this within 30 days via a built in admin function:</p>
+  <div class="grid-2">
+    <div class="card"><h4>Export</h4><p>Admin clicks "Export user data" on the user's profile. The system bundles the user's profile, subscription history, commissions, course progress, and all signed documents into a single ZIP file, encrypted with a one time password sent to the user separately.</p></div>
+    <div class="card"><h4>Erasure</h4><p>Where erasure is requested and legally permissible, personal identifiers are anonymised. <strong>However</strong>, financial records (commissions, payouts, tax certificates) must be retained under SARS rules for 7 years. These are kept but disconnected from any identifying information.</p></div>
+  </div>
+
+  <div class="callout green"><h4>The principle</h4><p>Sensitive documents are never on a web server. They are never accessible without an authenticated, authorised, logged request. They are encrypted three times over (at rest, in transit, and at the file level). They are backed up across three locations. They are auditable.</p></div>
+
+  <div class="panel-foot"><span>HVG Technical Document · v5.0</span><span>08 / 11 · Document Storage</span></div>
+</section>
+
+<section class="panel" id="panel-9">
+  <div class="section-eyebrow">// 09 · SECURITY AND POPIA COMPLIANCE</div>
+  <h2>Security is not a feature. It is the foundation.</h2>
+  <p class="lead-text">High Vista Guild handles personal information, financial information, and signed legal contracts. Security is built into the platform from the ground up, not bolted on. This section is what the IT advisor will scrutinise most closely, so every claim here is concrete and verifiable.</p>
+
+  <h3>Six pillars of platform security</h3>
+  <div class="grid-2">
+    <div class="pillar"><h4>1. Identity and access</h4><ul><li>Passwords hashed with bcrypt, cost factor 12</li><li>JWT session tokens, 15 minute access plus rotating refresh</li><li>Two factor authentication (TOTP) optional for subscribers, mandatory for admins</li><li>Account lockout after 5 failed attempts</li><li>Email alerts on login from new device or IP</li><li>Forced re authentication for sensitive actions (banking changes)</li></ul></div>
+    <div class="pillar"><h4>2. Data in transit</h4><ul><li>TLS 1.3 enforced on all connections (no fallback to TLS 1.0 or 1.1)</li><li>HSTS header with 1 year max age and preload</li><li>Certificates managed by Cloudflare, auto renewed</li><li>API endpoints all HTTPS only</li><li>Webhooks verified by signature</li></ul></div>
+    <div class="pillar"><h4>3. Data at rest</h4><ul><li>PostgreSQL database encrypted at rest (LUKS volume encryption)</li><li>Object storage encrypted at rest with AES 256</li><li>Sensitive fields (banking, tax number) field level encrypted in DB</li><li>Backups encrypted before leaving the production server</li><li>Encryption keys held by HVG, rotated annually</li></ul></div>
+    <div class="pillar"><h4>4. Application security</h4><ul><li>Cloudflare WAF in front of all traffic (OWASP Top 10)</li><li>Rate limiting on all auth endpoints (5 per minute per IP)</li><li>CSRF tokens on every form submission</li><li>Content Security Policy headers</li><li>SQL injection prevented by parameterised queries</li><li>Dependency vulnerabilities scanned weekly</li><li>Google reCAPTCHA v3 on registration to block bots</li></ul></div>
+    <div class="pillar"><h4>5. Operational security</h4><ul><li>SSH key only access to servers, no password login</li><li>Unattended security upgrades enabled on Linux</li><li>Daily encrypted backups, monthly restore tests</li><li>UptimeRobot monitoring with SMS alerts</li><li>Sentry error tracking with real time alerts</li><li>Application logs retained 90 days, audit logs 7 years</li><li>Incident response runbook documented</li></ul></div>
+    <div class="pillar"><h4>6. Payment and banking</h4><ul><li>HVG never stores card numbers. PayFast handles all PCI scope</li><li>Banking details (for payouts) encrypted at field level in DB</li><li>Banking changes require re authentication plus email alert</li><li>Payouts require admin to upload to FNB and authorise with separate FNB credentials</li><li>No "automatic" payments leave any HVG account</li></ul></div>
+  </div>
+
+  <h3>POPIA compliance checklist</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th style="width:38%">POPIA requirement</th><th>How HVG handles it</th></tr></thead>
+      <tbody>
+        <tr><td>Information Officer registered</td><td>Designated officer registered with the Information Regulator before launch.</td></tr>
+        <tr><td>Lawful processing and consent</td><td>Explicit opt in checkboxes at registration. Marketing consent separate from T&amp;Cs consent.</td></tr>
+        <tr><td>Purpose specification</td><td>Privacy Policy lists exactly what data is collected and why. No undisclosed processing.</td></tr>
+        <tr><td>Data minimisation</td><td>Only data necessary for the service is collected. ID copies only required for ambassadors, not subscribers.</td></tr>
+        <tr><td>Data subject rights (access, correction, deletion)</td><td>Built in admin tools to export, correct and anonymise user records on request.</td></tr>
+        <tr><td>Cross border processing</td><td>Primary storage in ZA. Backup in EU under Data Processing Agreement with Hetzner. Disclosed in Privacy Policy.</td></tr>
+        <tr><td>Security safeguards (Section 19)</td><td>All six security pillars above. Documented and auditable.</td></tr>
+        <tr><td>Breach notification</td><td>Incident response runbook requires notifying the Information Regulator and affected users within 72 hours of confirmed breach.</td></tr>
+        <tr><td>Special personal information (ID numbers)</td><td>Field level encrypted in DB. Audit logged on every access.</td></tr>
+        <tr><td>Records retention</td><td>Financial records 7 years (SARS). Personal data deleted on request unless retention is legally required.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Pre launch readiness</h3>
+  <div class="grid-3">
+    <div class="card"><div class="card-icon">🧪</div><h4>Backup restore drill</h4><p>Full recovery from backup tested before launch and quarterly thereafter. A backup that has never been restored is not a backup.</p></div>
+    <div class="card"><div class="card-icon">🔐</div><h4>Security hardening checklist</h4><p>Every item in the six pillars above verified and signed off before the platform goes live. Documented in a launch checklist.</p></div>
+    <div class="card"><div class="card-icon">📋</div><h4>Incident response runbook</h4><p>Written instructions for what to do if something goes wrong: who to call, what to check, what to communicate to users, and within what time limits.</p></div>
+  </div>
+
+  <div class="panel-foot"><span>HVG Technical Document · v5.0</span><span>09 / 11 · Security and POPIA</span></div>
+</section>
+
+<section class="panel" id="panel-10">
+  <div class="section-eyebrow">// 10 · COSTS, APIS AND SUMMARY</div>
+  <h2>Technical infrastructure costs and external services.</h2>
+  <p class="lead-text">Every recurring technical cost involved in running the High Vista Guild platform, and every external service or API the platform talks to. This is the technical pricing only.</p>
+
+  <h3>Monthly running costs at launch (Tier 1)</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Item</th><th>Provider</th><th>What it covers</th><th class="num">Monthly (ZAR)</th></tr></thead>
+      <tbody>
+        <tr><td>Application server</td><td>Xneelo or RSAWEB</td><td>Production VPS (2 vCPU, 8 GB RAM, 80 GB)</td><td class="num">R 650</td></tr>
+        <tr><td>Staging server</td><td>Xneelo or RSAWEB</td><td>Pre production mirror (smaller VPS)</td><td class="num">R 250</td></tr>
+        <tr><td>Object storage (ZA)</td><td>RSAWEB or Xneelo</td><td>Hot copy of documents (around 100 GB at launch)</td><td class="num">R 180</td></tr>
+        <tr><td>Object storage (backup)</td><td>Hetzner</td><td>Encrypted off site backup (around 500 GB)</td><td class="num">R 110</td></tr>
+        <tr><td>Email service</td><td>Brevo (Business)</td><td>20 000 emails a month, marketing automation</td><td class="num">R 360</td></tr>
+        <tr><td>CDN, WAF, TLS, DDoS</td><td>Cloudflare Pro</td><td>Edge protection and performance</td><td class="num">R 380</td></tr>
+        <tr><td>Domain and DNS</td><td>Registrar</td><td>highvistaguild.co.za annual fee, amortised</td><td class="num">R 25</td></tr>
+        <tr><td>Uptime monitoring</td><td>UptimeRobot Pro</td><td>1 minute checks, SMS alerts on outage</td><td class="num">R 140</td></tr>
+        <tr><td>Error tracking</td><td>Sentry Team</td><td>Real time crash alerts, 50 000 events a month</td><td class="num">R 480</td></tr>
+        <tr><td>Code repository</td><td>GitHub Team</td><td>Version control, code reviews, deploy automation</td><td class="num">R 75</td></tr>
+        <tr><td>SMS gateway</td><td>BulkSMS</td><td>2FA fallback and critical SMS alerts (estimated)</td><td class="num">R 100</td></tr>
+        <tr><td>Bot protection</td><td>Google reCAPTCHA v3</td><td>Blocks bots on registration and login</td><td class="num">Free</td></tr>
+        <tr><td>Onsite NAS depreciation</td><td>HVG owned</td><td>Hardware amortised over 5 years</td><td class="num">R 200</td></tr>
+        <tr style="background:rgba(232,120,26,0.08)"><td colspan="3" style="font-family:'Bebas Neue';letter-spacing:1.5px;color:var(--cream)">TOTAL PLATFORM INFRASTRUCTURE · TIER 1</td><td class="num" style="color:var(--orange);font-size:1.1rem">R 2 950</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>How costs scale with the Guild</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Tier</th><th>Active subscribers</th><th>Concurrent users</th><th class="num">Infra a month</th></tr></thead>
+      <tbody>
+        <tr><td>Tier 1 · Foundation</td><td>0 to 500</td><td>Around 40</td><td class="num">R 2 950</td></tr>
+        <tr><td>Tier 2 · Growth</td><td>500 to 2 000</td><td>Around 150</td><td class="num">R 4 200</td></tr>
+        <tr><td>Tier 3 · Scale</td><td>2 000 to 7 500</td><td>Around 600</td><td class="num">R 8 400</td></tr>
+        <tr><td>Tier 4 · Enterprise</td><td>7 500 plus</td><td>2 000 plus</td><td class="num">R 15 000+</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Every external service the platform talks to</h3>
+  <p>This is the complete list of APIs and external services the platform calls. The IT advisor will want this. It's the same list whether the Guild has 50 subscribers or 50 000.</p>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th style="width:22%">Service</th><th style="width:18%">Type</th><th>What we use it for</th></tr></thead>
+      <tbody>
+        <tr><td><strong>HVG LMS API</strong></td><td>REST API</td><td>Creates an LMS user when a subscriber signs up. Generates one time login URLs for SSO. Suspends and reactivates users in line with subscription status. Receives course completion webhooks.</td></tr>
+        <tr><td><strong>PayFast API</strong></td><td>Payment gateway</td><td>Recurring card billing (R500 a month). Initial payment, recurring charges, refunds. ITN webhooks notify the platform of every payment event.</td></tr>
+        <tr><td><strong>Brevo API v3</strong></td><td>Email REST API</td><td>Sends all 15 transactional and lifecycle emails by template ID. Manages marketing contact lists. Tracks opens, clicks, bounces and unsubscribes.</td></tr>
+        <tr><td><strong>S3 compatible storage</strong></td><td>Object storage API</td><td>Reads and writes documents in the encrypted vault. Generates signed URLs for time limited downloads. Used by both the ZA primary store and the Hetzner backup.</td></tr>
+        <tr><td><strong>Cloudflare API</strong></td><td>Edge management</td><td>Manages DNS records, WAF rules, cache purging. Used by the developer for deploys and incident response.</td></tr>
+        <tr><td><strong>Google reCAPTCHA v3</strong></td><td>Bot protection</td><td>Scores every registration and login attempt to detect bots. Free for normal usage.</td></tr>
+        <tr><td><strong>Sentry API</strong></td><td>Error tracking</td><td>Receives every crash and exception in real time. Alerts the developer immediately when something breaks.</td></tr>
+        <tr><td><strong>UptimeRobot API</strong></td><td>Monitoring</td><td>Pings the platform every minute. Alerts via SMS and email if the platform goes down.</td></tr>
+        <tr><td><strong>BulkSMS or Clickatell</strong></td><td>SMS gateway</td><td>SMS based 2FA backup, critical security alerts to admins. Pay as you go.</td></tr>
+        <tr><td><strong>GitHub API</strong></td><td>Code repository</td><td>Source code hosting, version control, code reviews. Used by the developer, not the platform itself.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>What HVG gets in return</h3>
+  <div class="grid-3">
+    <div class="card"><div class="card-icon">🛡️</div><h4>POPIA compliant from day one</h4><p>No retrofitting compliance later. The Information Regulator can audit at any time and find documented controls.</p></div>
+    <div class="card"><div class="card-icon">🚀</div><h4>Built to scale</h4><p>The same platform supports 50 subscribers and 10 000 subscribers. Only the hosting tier changes.</p></div>
+    <div class="card"><div class="card-icon">⚖️</div><h4>Legally binding ICAs</h4><p>Digitally signed agreements with cryptographic proof of consent. Hold up in court. Replaces paper.</p></div>
+    <div class="card"><div class="card-icon">🏦</div><h4>FNB batch payouts</h4><p>Generate the entire monthly payout file in one click. No manual EFTs. No missed ambassadors.</p></div>
+    <div class="card"><div class="card-icon">📈</div><h4>SARS ready statements</h4><p>Annual commission statements for every ambassador, SARS formatted. No accounting headache.</p></div>
+    <div class="card"><div class="card-icon">🔁</div><h4>No vendor lock in</h4><p>Every component can be replaced. Every layer is documented. HVG owns the data and the code.</p></div>
+  </div>
+
+  <h3>The whole document, distilled</h3>
+  <div class="callout green"><h4>Three sentences</h4><p>The High Vista Guild platform is a single web application hosted in South Africa, with three roles served by one login, all sensitive documents stored in an encrypted vault, all emails routed through Brevo and PayFast, and the HVG LMS reached transparently via API single sign on. Total monthly running cost at launch is approximately <strong>R2 950</strong>, scaling predictably as the Guild grows. Every component is industry standard, POPIA compliant, auditable and replaceable. HVG is never locked in.</p></div>
+
+  <div class="panel-foot"><span>HVG Technical Document · v5.0 · April 2026</span><span>10 / 11 · Costs and APIs</span></div>
+</section>
+
+<!-- =========================== -->
+<!-- PANEL 11: REPORTING -->
+<!-- =========================== -->
+<section class="panel" id="panel-11">
+  <div class="section-eyebrow">// 11 · ADMIN REPORTING</div>
+  <h2>Everything the admin can see, measure and export.</h2>
+  <p class="lead-text">The platform is designed so that every question an HVG admin is likely to ask ("how many active subscribers do we have right now?", "who are our top ambassadors this quarter?", "how much do we owe in unpaid commissions?") can be answered in two clicks from the admin panel. This tab lists every report the platform can generate, grouped into seven categories. It also lists, honestly, what reporting does <strong>not</strong> do, so nobody is left expecting something that isn't built.</p>
+
+  <h3>The admin dashboard at a glance</h3>
+  <p>When an admin logs in, they land on the <strong>Dashboard</strong>, a single screen summarising the state of the platform right now. It updates every few minutes automatically. Nothing on this screen needs to be manually refreshed.</p>
+
+  <div class="grid-3">
+    <div class="card"><div class="card-icon">📊</div><h4>Live counters</h4><p>Active subscribers · new signups today · cancellations this month · MRR this month · commissions accrued but not yet paid · next payout date.</p></div>
+    <div class="card"><div class="card-icon">📈</div><h4>30 day trends</h4><p>Small line graphs showing signups, cancellations, and net subscriber growth over the past 30 days. At a glance you can tell if the business is growing or shrinking.</p></div>
+    <div class="card"><div class="card-icon">🚦</div><h4>System health</h4><p>Traffic lights for the platform itself (green), PayFast (green), Brevo (green), HVG LMS (green). If anything is broken, it turns red before a user ever sees a problem.</p></div>
+    <div class="card"><div class="card-icon">📰</div><h4>Recent activity feed</h4><p>The last 20 things that happened: new signups, cancellations, ambassador applications, ICA signings, large commission events. Useful for spotting anything unusual.</p></div>
+    <div class="card"><div class="card-icon">⚠️</div><h4>Attention required</h4><p>Pending ambassador applications awaiting review, flagged security events, failed payments needing intervention, data subject requests in progress. The admin's to do list.</p></div>
+    <div class="card"><div class="card-icon">🗓️</div><h4>Month at a glance</h4><p>A small calendar heat map showing activity levels per day. Busy days are darker. Weekends show clearly. Makes patterns visible.</p></div>
+  </div>
+
+  <h3>The seven report categories</h3>
+  <p style="max-width:780px;color:var(--gray)">Every report listed below is a real screen in the admin panel. Click a report name in the actual platform and you see a table with filters at the top, the ability to sort by any column, search, date range picker, and export buttons. Everything is auditable and repeatable.</p>
+
+  <h3 style="color:var(--orange);margin-top:36px">01 · Subscriber reports</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th style="width:30%">Report</th><th>What it shows</th><th style="width:18%">Filters</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Subscriber Register</strong></td><td>Every subscriber the Guild has ever had, with current status, join date, last login, lifetime value.</td><td>Status, join date, search</td></tr>
+        <tr><td><strong>New Signups</strong></td><td>Subscribers who joined in a selected period. Source attribution if they came via a referral link.</td><td>Date range, source</td></tr>
+        <tr><td><strong>Active Subscribers</strong></td><td>Only currently active paying subscribers. The number you care about most for revenue.</td><td>Join date, tenure</td></tr>
+        <tr><td><strong>Churn Report</strong></td><td>Subscribers who cancelled or were suspended in a selected period. Includes cancellation reason if the user gave one.</td><td>Date range, reason</td></tr>
+        <tr><td><strong>Failed Payment Report</strong></td><td>Subscribers whose monthly payment failed. Shows retry status, how many days overdue, and whether they have been suspended.</td><td>Days overdue</td></tr>
+        <tr><td><strong>Retention Cohorts</strong></td><td>Subscribers who joined in January, how many are still active in February, March, April. Shows how well the Guild keeps people.</td><td>Cohort month</td></tr>
+        <tr><td><strong>Subscriber Lifetime</strong></td><td>Average number of months a subscriber stays. Median, longest, shortest. Broken down by signup source.</td><td>Signup source</td></tr>
+        <tr><td><strong>Suspended Accounts</strong></td><td>Everyone currently suspended and why. Useful for recovery campaigns.</td><td>Reason</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 style="color:var(--orange);margin-top:36px">02 · Ambassador reports</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th style="width:30%">Report</th><th>What it shows</th><th style="width:18%">Filters</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Ambassador Register</strong></td><td>Every ambassador with current status, ICA signing date, total referrals to date, total earnings to date, last activity.</td><td>Status, search</td></tr>
+        <tr><td><strong>Top Performers</strong></td><td>Ambassadors ranked by referrals or earnings in a selected period. Useful for recognition and case studies.</td><td>Period, metric</td></tr>
+        <tr><td><strong>Downline Tree</strong></td><td>Visual tree of any ambassador's downline. Expandable and collapsible.</td><td>Ambassador</td></tr>
+        <tr><td><strong>Inactive Ambassadors</strong></td><td>Ambassadors with no referrals in the last 30, 60, or 90 days. Useful for re engagement outreach.</td><td>Inactivity window</td></tr>
+        <tr><td><strong>Onboarding Funnel</strong></td><td>How many subscribers clicked "Become an Ambassador", how many completed the form, how many signed the ICA, how many are active.</td><td>Date range</td></tr>
+        <tr><td><strong>ICA Status</strong></td><td>Register of every signed ICA with date, version of the agreement, and a link to download the signed PDF.</td><td>Date range</td></tr>
+        <tr><td><strong>Ambassador Earnings Summary</strong></td><td>Per ambassador total earnings this month, this quarter, this year, and lifetime.</td><td>Period</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 style="color:var(--orange);margin-top:36px">03 · Commission and payout reports</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th style="width:30%">Report</th><th>What it shows</th><th style="width:18%">Filters</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Current Month Accrual</strong></td><td>Every commission earned in the current month, per ambassador, ready to be paid out. Total at the bottom.</td><td>Ambassador</td></tr>
+        <tr><td><strong>Historical Commissions</strong></td><td>Every commission ever earned, filterable by month, year, ambassador, status (accrued, paid, disputed, reversed).</td><td>Month, status</td></tr>
+        <tr><td><strong>Payout Batch Register</strong></td><td>Every monthly payout batch that has ever run, with total amount, ambassador count, FNB upload date, proof of payment.</td><td>Year</td></tr>
+        <tr><td><strong>Individual Statements</strong></td><td>Per ambassador monthly statement as a downloadable PDF, SARS compliant. Regeneratable on demand.</td><td>Ambassador, month</td></tr>
+        <tr><td><strong>Commission Dispute Log</strong></td><td>Any commission an ambassador has queried, the investigation notes, and the outcome.</td><td>Status</td></tr>
+        <tr><td><strong>Reversal Report</strong></td><td>Commissions that were reversed because the underlying subscription was refunded or charged back. Important for clean books.</td><td>Date range</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 style="color:var(--orange);margin-top:36px">04 · Financial reports</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th style="width:30%">Report</th><th>What it shows</th><th style="width:18%">Filters</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Monthly Revenue (MRR)</strong></td><td>Total recurring revenue for the current month and a comparison against previous months. Line graph over 12 months.</td><td>Year</td></tr>
+        <tr><td><strong>Gross vs Net Revenue</strong></td><td>Gross revenue (what subscribers paid), minus commissions paid to ambassadors, minus refunds. Shows what HVG actually keeps.</td><td>Period</td></tr>
+        <tr><td><strong>Revenue by Period</strong></td><td>Side by side comparison: this month vs last month, this quarter vs last quarter, this year vs last year.</td><td>Period</td></tr>
+        <tr><td><strong>Refund Register</strong></td><td>Every refund processed, the subscriber, the amount, the reason, and which admin approved it.</td><td>Date range</td></tr>
+        <tr><td><strong>Chargeback Register</strong></td><td>Every chargeback reported by PayFast. Important because chargebacks reverse both the subscription and any commission paid.</td><td>Date range</td></tr>
+        <tr><td><strong>PayFast Reconciliation</strong></td><td>Side by side comparison of what PayFast reports for a period vs what HVG recorded. Any mismatch is flagged for investigation.</td><td>Month</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 style="color:var(--orange);margin-top:36px">05 · Engagement reports (from HVG LMS)</h3>
+  <p style="max-width:780px;color:var(--gray);margin-bottom:18px">These reports are built from the course completion webhooks the HVG LMS sends back to the platform. The data is as current as the LMS itself.</p>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th style="width:30%">Report</th><th>What it shows</th><th style="width:18%">Filters</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Course Completions</strong></td><td>Every course completion event, per user, per course, with date and certificate link.</td><td>Date range, course</td></tr>
+        <tr><td><strong>Most Popular Courses</strong></td><td>Courses ranked by completion count in a selected period. Useful for content strategy.</td><td>Period</td></tr>
+        <tr><td><strong>Completion Rate</strong></td><td>For each course, the percentage of enrolled learners who have completed it.</td><td>Course</td></tr>
+        <tr><td><strong>Active Learners</strong></td><td>Subscribers who have opened the HVG LMS in the current month. Engagement proxy.</td><td>Month</td></tr>
+        <tr><td><strong>Inactive Learners</strong></td><td>Paying subscribers who have not opened the LMS in 30 plus days. Candidates for an engagement email.</td><td>Inactivity window</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 style="color:var(--orange);margin-top:36px">06 · Compliance and audit reports</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th style="width:30%">Report</th><th>What it shows</th><th style="width:18%">Filters</th></tr></thead>
+      <tbody>
+        <tr><td><strong>DSAR Log</strong></td><td>Every POPIA Data Subject Access Request received, the status, when it was fulfilled, and by which admin. Required for the Information Officer.</td><td>Status, date range</td></tr>
+        <tr><td><strong>Consent Records</strong></td><td>Every consent event (T&amp;Cs, Privacy, Marketing). Shows what version was agreed to, when, and from which IP.</td><td>User, date range</td></tr>
+        <tr><td><strong>Admin Action Audit Trail</strong></td><td>Every action an admin took: subscriber edits, refunds, payout authorisations, role changes. Nothing an admin does on the platform goes unlogged.</td><td>Admin, date range</td></tr>
+        <tr><td><strong>Document Access Log</strong></td><td>Every time a document in the vault was accessed, by whom, and when. Required for POPIA audits of sensitive documents.</td><td>Document, date range</td></tr>
+        <tr><td><strong>Failed Login Attempts</strong></td><td>Failed logins with IP address and time. Spikes indicate brute force attempts.</td><td>Date range</td></tr>
+        <tr><td><strong>Account Lockout Log</strong></td><td>Accounts that were automatically locked due to suspicious activity, with the reason and unlock date.</td><td>Status</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 style="color:var(--orange);margin-top:36px">07 · Operational reports</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th style="width:30%">Report</th><th>What it shows</th><th style="width:18%">Filters</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Email Delivery</strong></td><td>Summary of platform emails sent in a period, with bounce and delivery rates pulled from the Brevo API.</td><td>Date range</td></tr>
+        <tr><td><strong>Uptime Summary</strong></td><td>Platform uptime percentage for the month, pulled from UptimeRobot. Any outages are listed with duration.</td><td>Month</td></tr>
+        <tr><td><strong>Error Summary</strong></td><td>Top application errors for the period, pulled from Sentry. Useful for knowing what the developer is fixing next.</td><td>Week</td></tr>
+        <tr><td><strong>Backup Verification</strong></td><td>Log of every nightly backup, its size, and whether the monthly restore test passed. Evidence for the IT advisor.</td><td>Month</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Exports, scheduling and access</h3>
+  <div class="grid-3">
+    <div class="card"><div class="card-icon">📥</div><h4>CSV exports</h4><p>Every report on every screen has a "Download CSV" button. The downloaded file contains exactly what's on screen, including any filters the admin applied. Opens in Excel or Google Sheets.</p></div>
+    <div class="card"><div class="card-icon">📄</div><h4>PDF exports</h4><p>Financial reports, commission statements and audit reports can also be exported as branded PDFs. Useful for sending to accountants, auditors, or attaching to email.</p></div>
+    <div class="card"><div class="card-icon">📧</div><h4>Scheduled reports</h4><p>Admins can schedule a report to be emailed to themselves automatically. A weekly dashboard summary on Monday morning. A monthly revenue report on the 1st. Configurable per admin.</p></div>
+    <div class="card"><div class="card-icon">🔐</div><h4>Role based access</h4><p>Not every admin sees every report. Financial reports can be restricted to specific admins. Audit logs can be restricted to the Information Officer. Configurable in admin settings.</p></div>
+    <div class="card"><div class="card-icon">🗃️</div><h4>Historical depth</h4><p>Reports go back to the first day the platform launched. No artificial cutoff. Storage cost is negligible.</p></div>
+    <div class="card"><div class="card-icon">🔍</div><h4>Search everywhere</h4><p>Every report has a search box. Find any subscriber by name, email, mobile, ID number, or ambassador reference in under a second.</p></div>
+  </div>
+
+  <h3>What reporting does NOT do</h3>
+  <p style="max-width:780px;color:var(--gray);margin-bottom:18px">Being honest about the limits matters more than overselling. Here's what the reporting module does not include and, where relevant, what to use instead.</p>
+
+  <div class="callout amber">
+    <h4>Not included: predictive analytics or AI insights</h4>
+    <p>The reports show you what is happening and what has happened. They do not predict who will cancel next month or recommend which ambassadors to promote. That kind of analysis requires machine learning infrastructure and a meaningful history of data to train on. It's not in scope for this platform and would be a false promise to claim otherwise.</p>
+  </div>
+
+  <div class="callout amber">
+    <h4>Not included: marketing attribution beyond referral codes</h4>
+    <p>The platform knows which ambassador a subscriber came from (via the referral link). It does not know which Facebook ad, which Google search, or which email campaign they saw first. For that level of marketing attribution, you need separate tools like Google Analytics 4 or the Meta Pixel, integrated into the marketing pages. Those are outside the platform scope but I can wire them in if needed.</p>
+  </div>
+
+  <div class="callout amber">
+    <h4>Not included: website traffic analytics</h4>
+    <p>No bounce rates, session durations, heatmaps, or page view counts. Cloudflare Analytics is included free with the Cloudflare plan and gives you basic traffic stats. For deeper analysis, Google Analytics or Plausible are the standard tools. They are free or cheap and take ten minutes to add.</p>
+  </div>
+
+  <div class="callout amber">
+    <h4>Not included: social media analytics</h4>
+    <p>No tracking of what ambassadors post, how many likes their posts get, or who shared what. Every social platform has its own analytics dashboard for the person posting. The Guild platform tracks what happens after someone clicks a referral link, not what happens on social platforms themselves.</p>
+  </div>
+
+  <div class="callout amber">
+    <h4>Not included: customer support ticketing</h4>
+    <p>There is no built in ticket system. Support is handled via email, which the team already uses. If a dedicated ticket system becomes necessary later (Freshdesk, Zendesk, HelpScout), it can be integrated, but those are separate products with their own cost and setup.</p>
+  </div>
+
+  <div class="callout amber">
+    <h4>Not included: real time dashboards with sub second updates</h4>
+    <p>The dashboard updates every few minutes, which is the right balance for a subscription business. Sub second real time updates (the kind you see on a stock exchange) are possible technically but add meaningful cost and complexity for no practical benefit at HVG's scale.</p>
+  </div>
+
+  <div class="callout green">
+    <h4>What reporting DOES do, clearly</h4>
+    <p>Everything that happens inside the HVG platform, or is reported to it by PayFast, Brevo, or the HVG LMS, is captured, stored, and exposed as a report. If the question is "what is happening in my subscription business right now, and what happened yesterday, last month, or last year", the answer is two clicks away. If the question requires data from outside the platform, a separate tool is the right answer and I'll say so honestly.</p>
+  </div>
+
+  <div class="panel-foot"><span>HVG Technical Document · v5.0</span><span>11 / 11 · Admin Reporting</span></div>
+</section>
+
+<script>
+  const tabs = document.querySelectorAll('.tab');
+  const panels = document.querySelectorAll('.panel');
+  tabs.forEach(t => t.addEventListener('click', () => {
+    const id = t.dataset.tab;
+    tabs.forEach(x => x.classList.remove('active'));
+    panels.forEach(x => x.classList.remove('active'));
+    t.classList.add('active');
+    document.getElementById('panel-' + id).classList.add('active');
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  }));
+
+  // Journey phase switcher
+  document.querySelectorAll('.j-tab').forEach(jTab => {
+    jTab.addEventListener('click', () => {
+      const phase = jTab.dataset.phase;
+      const parent = jTab.closest('.journey');
+      parent.querySelectorAll('.j-tab').forEach(x => x.classList.remove('active'));
+      parent.querySelectorAll('.j-phase').forEach(x => x.classList.remove('active'));
+      jTab.classList.add('active');
+      parent.querySelector('.j-phase[data-phase="' + phase + '"]').classList.add('active');
+    });
+  });
+
+  function animateCounter(el, target, duration) {
+    const startTime = performance.now();
+    function update(now) {
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const val = Math.floor(target * eased);
+      el.textContent = val.toLocaleString('en-ZA').replace(/,/g, ' ');
+      if (progress < 1) requestAnimationFrame(update);
+      else el.textContent = target.toLocaleString('en-ZA').replace(/,/g, ' ');
+    }
+    requestAnimationFrame(update);
+  }
+
+  setTimeout(() => {
+    document.querySelectorAll('[data-target]').forEach((el, i) => {
+      const target = parseInt(el.dataset.target, 10);
+      animateCounter(el, target, 1200 + (i * 100));
+    });
+  }, 800);
+</script>
+</body>
+</html>
