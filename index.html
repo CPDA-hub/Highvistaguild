@@ -296,6 +296,7 @@
   <button class="tab" data-tab="9"><span class="num">09</span>SECURITY &amp; POPIA</button>
   <button class="tab" data-tab="10"><span class="num">10</span>COSTS &amp; APIS</button>
   <button class="tab" data-tab="11"><span class="num">11</span>REPORTING</button>
+  <button class="tab" data-tab="12"><span class="num">12</span>CHECKLIST</button>
 </nav>
 <section class="panel layman-panel active" id="panel-0">
   <div class="section-eyebrow">// 00 · PLAIN ENGLISH SUMMARY</div>
@@ -375,7 +376,7 @@
     <p>If anything in this summary raised a question, the FAQ tab probably answers it. After that, the technical tabs go into the detail behind everything described above.</p>
   </div>
 
-  <div class="panel-foot"><span>HVG Technical Document · v5.0</span><span>00 / 11 · Plain English Summary</span></div>
+  <div class="panel-foot"><span>HVG Technical Document · v5.0</span><span>00 / 12 · Plain English Summary</span></div>
 </section>
 
 <section class="panel layman-panel" id="panel-1">
@@ -501,7 +502,7 @@
     </div>
   </div>
 
-  <div class="panel-foot"><span>HVG Technical Document · v5.0</span><span>01 / 11 · FAQ</span></div>
+  <div class="panel-foot"><span>HVG Technical Document · v5.0</span><span>01 / 12 · FAQ</span></div>
 </section>
 
 <section class="panel layman-panel emergency-panel" id="panel-2">
@@ -570,7 +571,7 @@
 
   <div class="callout red"><h4>The honest summary, for when the IT advisor asks</h4><p>At launch, with PITR enabled, the realistic worst case data loss in a database disaster is under one minute, not 24 hours. The remaining minute can almost always be reconstructed from PayFast, Brevo, and the HVG LMS, all of which keep independent records. At Tier 3 and above, a hot standby brings the worst case to essentially zero. Every disaster scenario has a written response. The runbook is tested quarterly. The platform is built to keep working even when individual pieces of it have problems.</p></div>
 
-  <div class="panel-foot"><span>HVG Technical Document · v5.0</span><span>02 / 11 · In Case of Emergency</span></div>
+  <div class="panel-foot"><span>HVG Technical Document · v5.0</span><span>02 / 12 · In Case of Emergency</span></div>
 </section>
 <section class="panel" id="panel-3">
   <div class="section-eyebrow">// 03 · TECHNICAL OVERVIEW</div>
@@ -653,7 +654,7 @@
 
   <div class="callout"><h4>The promise to the IT advisor</h4><p>Every component on this list is industry standard, auditable, replaceable and documented. There is no proprietary lock in. If HVG ever needs to take the platform in house or migrate it elsewhere, the entire stack can be redeployed on any standard Linux infrastructure within days.</p></div>
 
-  <div class="panel-foot"><span>HVG Technical Document · v5.0</span><span>03 / 11 · Overview</span></div>
+  <div class="panel-foot"><span>HVG Technical Document · v5.0</span><span>03 / 12 · Overview</span></div>
 </section>
 
 <section class="panel" id="panel-4">
@@ -823,7 +824,7 @@
     </div>
   </div>
 
-  <div class="panel-foot"><span>HVG Technical Document · v5.0</span><span>04 / 11 · User Journey</span></div>
+  <div class="panel-foot"><span>HVG Technical Document · v5.0</span><span>04 / 12 · User Journey</span></div>
 </section>
 
 <section class="panel" id="panel-5">
@@ -850,13 +851,13 @@
 
   <div class="callout green"><h4>The bottom line</h4><p>From the user's perspective, the HVG LMS feels like a built in part of HVG. Underneath, it's a clean API integration that can be audited, monitored and replaced if needed.</p></div>
 
-  <div class="panel-foot"><span>HVG Technical Document · v5.0</span><span>05 / 11 · SSO and HVG LMS</span></div>
+  <div class="panel-foot"><span>HVG Technical Document · v5.0</span><span>05 / 12 · SSO and HVG LMS</span></div>
 </section>
 
 <section class="panel" id="panel-6">
   <div class="section-eyebrow">// 06 · EMAIL ARCHITECTURE</div>
-  <h2>20 emails. Two providers. One brand.</h2>
-  <p class="lead-text">Every email the platform sends has a defined trigger, a defined template and a defined provider. There are 20 in total: 15 sent through Brevo (transactional, lifecycle and marketing) and 5 sent automatically by PayFast (billing receipts and failures). Together they cover every interaction a user has with the platform.</p>
+  <h2>28 emails. Two providers. One brand.</h2>
+  <p class="lead-text">Every email the platform sends has a defined trigger, a defined template and a defined provider. There are 28 in total: 22 sent through Brevo (transactional, lifecycle and marketing) and 6 sent automatically by PayFast (billing receipts and failures). Together they cover every interaction a user has with the platform.</p>
 
   <h3>Why Brevo</h3>
   <div class="grid-3">
@@ -868,7 +869,7 @@
     <div class="card"><div class="card-icon">🔁</div><h4>Replaceable</h4><p>If Brevo ever fails to meet requirements, the email layer is abstracted. Switching to Mailgun, Postmark or SendGrid takes hours, not weeks.</p></div>
   </div>
 
-  <h3>Brevo emails (15 total)</h3>
+  <h3>Brevo emails (22 total)</h3>
   <div class="triggers">
     <div class="trigger"><span class="trigger-num">B01</span><div><div class="trigger-name">Welcome</div><div class="trigger-desc">Sent on account creation</div></div></div>
     <div class="trigger"><span class="trigger-num">B02</span><div><div class="trigger-name">Verify your email</div><div class="trigger-desc">Magic link verification</div></div></div>
@@ -885,20 +886,28 @@
     <div class="trigger"><span class="trigger-num">B13</span><div><div class="trigger-name">Course completion certificate</div><div class="trigger-desc">Triggered by LMS webhook</div></div></div>
     <div class="trigger"><span class="trigger-num">B14</span><div><div class="trigger-name">Profile or banking details changed</div><div class="trigger-desc">Security alert protects against takeover</div></div></div>
     <div class="trigger"><span class="trigger-num">B15</span><div><div class="trigger-name">Marketing newsletter</div><div class="trigger-desc">Manual broadcast, opt in only</div></div></div>
+    <div class="trigger"><span class="trigger-num">B16</span><div><div class="trigger-name">SED Subscriber Welcome</div><div class="trigger-desc">Sent on SED account creation</div></div></div>
+    <div class="trigger"><span class="trigger-num">B17</span><div><div class="trigger-name">SED Sponsorship Confirmation</div><div class="trigger-desc">Sent to SED Consultant Ambassador</div></div></div>
+    <div class="trigger"><span class="trigger-num">B18</span><div><div class="trigger-name">SED Expiring Notification</div><div class="trigger-desc">Sent to SED Consultant Ambassador</div></div></div>
+    <div class="trigger"><span class="trigger-num">B19</span><div><div class="trigger-name">SED Referral Notification</div><div class="trigger-desc">Sent to SED Consultant Ambassador</div></div></div>
+    <div class="trigger"><span class="trigger-num">B20</span><div><div class="trigger-name">Bank Letter Notification</div><div class="trigger-desc">Reminder to upload bank letter</div></div></div>
+    <div class="trigger"><span class="trigger-num">B21</span><div><div class="trigger-name">Contact Us</div><div class="trigger-desc">User connected via Contact Us page</div></div></div>
+    <div class="trigger"><span class="trigger-num">B22</span><div><div class="trigger-name">Query</div><div class="trigger-desc">Contact Centre informed of query</div></div></div>
   </div>
 
-  <h3>PayFast emails (5 total)</h3>
+  <h3>PayFast emails (6 total)</h3>
   <div class="triggers">
     <div class="trigger"><span class="trigger-num">P01</span><div><div class="trigger-name">Initial payment receipt</div><div class="trigger-desc">From PayFast on first payment</div></div></div>
     <div class="trigger"><span class="trigger-num">P02</span><div><div class="trigger-name">Recurring payment success</div><div class="trigger-desc">Monthly billing confirmation</div></div></div>
     <div class="trigger"><span class="trigger-num">P03</span><div><div class="trigger-name">Recurring payment failure</div><div class="trigger-desc">Card declined or insufficient funds</div></div></div>
     <div class="trigger"><span class="trigger-num">P04</span><div><div class="trigger-name">Card expiring soon</div><div class="trigger-desc">30 days before card expiry</div></div></div>
     <div class="trigger"><span class="trigger-num">P05</span><div><div class="trigger-name">Refund processed</div><div class="trigger-desc">When admin refunds via PayFast</div></div></div>
+    <div class="trigger"><span class="trigger-num">P06</span><div><div class="trigger-name">Payment Confirmation</div><div class="trigger-desc">Merchant notification of income received</div></div></div>
   </div>
 
   <div class="callout amber"><h4>Branding and deliverability</h4><p>Before launch, I'll configure SPF, DKIM and DMARC records on the highvistaguild.co.za domain to authenticate Brevo as a sender. This is critical. Without it, emails will land in spam folders. Templates use HVG navy and orange branding consistent with the website.</p></div>
 
-  <div class="panel-foot"><span>HVG Technical Document · v5.0</span><span>06 / 11 · Email Architecture</span></div>
+  <div class="panel-foot"><span>HVG Technical Document · v5.0</span><span>06 / 12 · Email Architecture</span></div>
 </section>
 
 <section class="panel" id="panel-7">
@@ -933,7 +942,7 @@
     <div class="card"><h4>Staging (staging.highvistaguild.co.za)</h4><p>Identical mirror of production at smaller scale (R250 a month). Every change is deployed here first, tested and approved before reaching production. Locked behind HTTP basic auth so the public never sees it.</p></div>
   </div>
 
-  <div class="panel-foot"><span>HVG Technical Document · v5.0</span><span>07 / 11 · Hosting and Scaling</span></div>
+  <div class="panel-foot"><span>HVG Technical Document · v5.0</span><span>07 / 12 · Hosting and Scaling</span></div>
 </section>
 
 <section class="panel" id="panel-8">
@@ -948,6 +957,7 @@
       <tbody>
         <tr><td>Signed ICAs (PDFs)</td><td>Generated by HVG, signed digitally</td><td>High · legal contract</td><td>7 years after termination</td></tr>
         <tr><td>ID copies</td><td>Uploaded by ambassador</td><td>Critical · POPIA special</td><td>Until ambassador exits plus 5 years</td></tr>
+        <tr><td>Bank Confirmation letter</td><td>Uploaded by ambassador</td><td>High · financial verification</td><td>Until ambassador exits plus 5 years</td></tr>
         <tr><td>Banking details</td><td>Entered in form, stored encrypted in DB (not as a document)</td><td>Critical</td><td>Until changed or ambassador exits</td></tr>
         <tr><td>Monthly commission statements</td><td>Generated by HVG</td><td>Medium · financial</td><td>7 years (SARS requirement)</td></tr>
         <tr><td>Payout proofs</td><td>Uploaded by admin after FNB batch</td><td>Medium</td><td>7 years</td></tr>
@@ -980,7 +990,7 @@
 
   <div class="callout green"><h4>The principle</h4><p>Sensitive documents are never on a web server. They are never accessible without an authenticated, authorised, logged request. They are encrypted three times over (at rest, in transit, and at the file level). They are backed up across three locations. They are auditable.</p></div>
 
-  <div class="panel-foot"><span>HVG Technical Document · v5.0</span><span>08 / 11 · Document Storage</span></div>
+  <div class="panel-foot"><span>HVG Technical Document · v5.0</span><span>08 / 12 · Document Storage</span></div>
 </section>
 
 <section class="panel" id="panel-9">
@@ -1024,7 +1034,7 @@
     <div class="card"><div class="card-icon">📋</div><h4>Incident response runbook</h4><p>Written instructions for what to do if something goes wrong: who to call, what to check, what to communicate to users, and within what time limits.</p></div>
   </div>
 
-  <div class="panel-foot"><span>HVG Technical Document · v5.0</span><span>09 / 11 · Security and POPIA</span></div>
+  <div class="panel-foot"><span>HVG Technical Document · v5.0</span><span>09 / 12 · Security and POPIA</span></div>
 </section>
 
 <section class="panel" id="panel-10">
@@ -1064,6 +1074,8 @@
         <tr><td>Tier 2 · Growth</td><td>500 to 2 000</td><td>Around 150</td><td class="num">R 4 200</td></tr>
         <tr><td>Tier 3 · Scale</td><td>2 000 to 7 500</td><td>Around 600</td><td class="num">R 8 400</td></tr>
         <tr><td>Tier 4 · Enterprise</td><td>7 500 plus</td><td>2 000 plus</td><td class="num">R 15 000+</td></tr>
+        <tr><td>Tier 5 · Large Scale</td><td>Around 10 000</td><td>Around 2 500</td><td class="num">R 22 000+</td></tr>
+        <tr><td>Tier 6 · Hyperscale</td><td>Around 100 000</td><td>10 000 plus</td><td class="num">R 120 000+</td></tr>
       </tbody>
     </table>
   </div>
@@ -1101,7 +1113,7 @@
   <h3>The whole document, distilled</h3>
   <div class="callout green"><h4>Three sentences</h4><p>The High Vista Guild platform is a single web application hosted in South Africa, with three roles served by one login, all sensitive documents stored in an encrypted vault, all emails routed through Brevo and PayFast, and the HVG LMS reached transparently via API single sign on. Total monthly running cost at launch is approximately <strong>R2 950</strong>, scaling predictably as the Guild grows. Every component is industry standard, POPIA compliant, auditable and replaceable. HVG is never locked in.</p></div>
 
-  <div class="panel-foot"><span>HVG Technical Document · v5.0 · April 2026</span><span>10 / 11 · Costs and APIs</span></div>
+  <div class="panel-foot"><span>HVG Technical Document · v5.0 · April 2026</span><span>10 / 12 · Costs and APIs</span></div>
 </section>
 
 <!-- =========================== -->
@@ -1281,7 +1293,7 @@
     <p>Everything that happens inside the HVG platform, or is reported to it by PayFast, Brevo, or the HVG LMS, is captured, stored, and exposed as a report. If the question is "what is happening in my subscription business right now, and what happened yesterday, last month, or last year", the answer is two clicks away. If the question requires data from outside the platform, a separate tool is the right answer and I'll say so honestly.</p>
   </div>
 
-  <div class="panel-foot"><span>HVG Technical Document · v5.0</span><span>11 / 11 · Admin Reporting</span></div>
+  <div class="panel-foot"><span>HVG Technical Document · v5.0</span><span>11 / 12 · Admin Reporting</span></div>
 </section>
 
 <script>
@@ -1329,5 +1341,119 @@
     });
   }, 800);
 </script>
+
+<section class="panel" id="panel-12">
+  <div class="section-eyebrow">// 12 · LAUNCH CHECKLIST</div>
+  <h2>Everything that must be done before go live.</h2>
+  <p class="lead-text">The master list of every task between today and the moment HVG goes live. Grouped into phases. Nothing on this list is optional. If something is not ticked off, launch is not ready.</p>
+
+  <h3>Phase 01 · Infrastructure Provisioning</h3>
+  <ul style="list-style:none;padding:0">
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ Provision production VPS at Xneelo or RSAWEB (Johannesburg)</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ Provision staging VPS (smaller mirror)</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ Install Ubuntu 24.04 LTS with unattended security upgrades</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ Configure SSH key only access, disable password login</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ Install and harden PostgreSQL 16 with LUKS volume encryption</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ Enable PITR (point in time recovery) with WAL shipping to Hetzner</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ Provision Hetzner Object Storage bucket (EU) with encryption keys</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ Provision ZA S3 compatible object storage for document vault</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ Install and configure onsite NAS at Centurion HQ</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ Set up encrypted nightly snapshot job to NAS</li>
+  </ul>
+
+  <h3>Phase 02 · Domain, DNS and Email Authentication</h3>
+  <ul style="list-style:none;padding:0">
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ Register or transfer highvistaguild.co.za</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ Point DNS to Cloudflare nameservers</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ Configure Cloudflare Pro with WAF rules and rate limiting</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ Add SPF, DKIM and DMARC records for Brevo</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ Verify email deliverability via mail tester score (aim 10/10)</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ Issue TLS certificate via Cloudflare, enforce TLS 1.3</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ Enable HSTS with 1 year max age</li>
+  </ul>
+
+  <h3>Phase 03 · Third Party Integrations</h3>
+  <ul style="list-style:none;padding:0">
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ PayFast merchant account activated and tested in sandbox</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ PayFast recurring billing enabled and ITN webhook tested</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ Brevo account configured with 22 transactional templates</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ HVG LMS API credentials obtained and SSO tested end to end</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ Sentry project created, DSN wired into application</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ UptimeRobot monitors configured for prod and staging</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ BulkSMS account provisioned for 2FA and critical alerts</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ Google reCAPTCHA v3 keys generated and integrated</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ GitHub Team repo created, access granted to HVG</li>
+  </ul>
+
+  <h3>Phase 04 · Platform Build and Content</h3>
+  <ul style="list-style:none;padding:0">
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ Complete all 15 standalone HTML pages and wire navigation</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ Subscriber Hub dashboard (4 pages) tested end to end</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ Ambassador ICA signing flow tested with real digital signature</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ Ambassador Hub dashboard (9 pages) tested end to end</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ Admin Panel (18 views) tested end to end</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ FNB batch EFT CSV export format verified against FNB spec</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ SARS commission statement PDF layout approved by accountant</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ Bank Confirmation letter upload flow tested</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ All 22 Brevo email templates branded and approved by HVG</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ Course library linked and SSO tested with real subscriber accounts</li>
+  </ul>
+
+  <h3>Phase 05 · POPIA and Legal</h3>
+  <ul style="list-style:none;padding:0">
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ Information Officer designated and registered with Regulator</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ Privacy Policy reviewed by legal counsel and published</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ Terms and Conditions finalised and published</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ Refund Policy finalised and published</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ PAIA Manual published</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ ICA template legally reviewed and approved</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ Data Processing Agreement signed with Hetzner and Brevo</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ Incident response runbook written and stored off platform</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ DSAR fulfilment process tested end to end</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ Managed Service Agreement signed between HVG and Johandre</li>
+  </ul>
+
+  <h3>Phase 06 · Security Hardening</h3>
+  <ul style="list-style:none;padding:0">
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ bcrypt cost factor 12 verified on all password hashing</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ 2FA mandatory for all admin accounts</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ Field level encryption verified on banking and tax fields</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ CSRF tokens verified on every form</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ Content Security Policy headers configured</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ Rate limiting verified on all auth endpoints</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ Dependency vulnerability scan passed (zero high or critical)</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ External penetration test commissioned and findings resolved</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ Security hardening checklist signed off</li>
+  </ul>
+
+  <h3>Phase 07 · Backup and Disaster Readiness</h3>
+  <ul style="list-style:none;padding:0">
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ Full backup restore drill completed on staging</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ PITR restore tested to arbitrary point in time</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ Recovery runbook written, tested, printed and sealed at HQ</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ 3 2 1 backup rule verified (ZA, EU, onsite NAS)</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ SMS alerting tested with a simulated outage</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ Quarterly restore test scheduled in calendar</li>
+  </ul>
+
+  <h3>Phase 08 · Go Live</h3>
+  <ul style="list-style:none;padding:0">
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ Migrate existing WordPress subscriber data to HVG platform</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ Migrate existing AffiliateWP commission history</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ Dry run first monthly payout batch on staging</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ Admin team trained on admin panel and payout process</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ Final smoke test on production</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ DNS cutover from old WordPress to new platform</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ Old WordPress kept read only for 90 days as fallback</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ Launch announcement to existing subscribers</li>
+    <li style="padding:10px 0;border-bottom:1px solid var(--line)">☐ Monitor platform closely for first 72 hours</li>
+  </ul>
+
+  <div class="callout green" style="margin-top:40px"><h4>The golden rule</h4><p>Launch day is not when you discover something is broken. Every item above must be ticked off on staging first, then verified again on production before the DNS cutover. If any item is still open, launch is postponed. No exceptions.</p></div>
+
+  <div class="panel-foot"><span>HVG Technical Document · v5.0</span><span>12 / 12 · Launch Checklist</span></div>
+</section>
+
 </body>
 </html>
+
